@@ -32,7 +32,7 @@ work for everyone. The essay body is 8+ pages excluding references.
 
 ```
 .
-├── main.tex         essay source (IEEE-style thebibliography inlined)
+├── main.tex         essay source (author-year thebibliography inlined, alphabetical per the assessment criteria)
 ├── references.bib   structured citation database
 ├── justfile         build recipes
 ├── main.pdf         compiled output
