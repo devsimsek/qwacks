@@ -1,0 +1,8 @@
+{
+ "query": "crt.sh (POST) q=www.google.com, exclude=expired",
+ "retrieved": "2026-10-15",
+ "ct_log_entries_currently_valid": 40,
+ "distinct_certificates_currently_valid": 24,
+ "distinct_issuers": 3,
+ "latest_not_after": "2026-12-11T20:02:32"
+}

@@ -1,0 +1,150 @@
+# Sources Manifest - Paper/
+
+Download date: 2026-10-15 (all files).
+Last opened / last verified: 2026-10-15 (content spot-checks during citation verification).
+Every file below is cited from the paper; keep this folder with the repository.
+
+- **cabdocs** - `CABF_Documents_Page.html` (418 B, sha256[:16] `39a5c97a4aad5250`)
+  - Origin: https://cabforum.org/baseline-requirements-documents/
+  - Capture: direct (redirect stub; also EVG mirror below)
+  - Downloaded: 2026-10-15 - Last opened: 2026-10-15
+- **cabdocs2** - `CABF_EV_Guidelines_GitHub_EVG.md` (176,808 B, sha256[:16] `54170063be343243`)
+  - Origin: https://raw.githubusercontent.com/cabforum/servercert/main/docs/EVG.md
+  - Capture: direct
+  - Downloaded: 2026-10-15 - Last opened: 2026-10-15
+- **mozilla2020review** - `Mozilla_eIDAS_Review_Attachment_2020.pdf` (156,515 B, sha256[:16] `d2af768d0b3de737`)
+  - Origin: https://blog.mozilla.org/netpolicy/files/2020/09/Mozilla-Attachment-to-the-European-Commission-Review-of-eIDAS.pdf
+  - Capture: direct
+  - Downloaded: 2026-10-15 - Last opened: 2026-10-15
+- **eidas2014** - `eIDAS_910-2014_FullText_legislation.gov.uk.html` (414,799 B, sha256[:16] `a77c50201088df6b`)
+  - Origin: https://www.legislation.gov.uk/eur/2014/910 (retained-EU mirror of OJ L 257)
+  - Capture: direct
+  - Downloaded: 2026-10-15 - Last opened: 2026-10-15
+- **enisa2015** - `ENISA_QWAC_Study_2015.pdf` (1,672,138 B, sha256[:16] `2c8432672d160e8c`)
+  - Origin: https://www.enisa.europa.eu/sites/default/files/publications/Qualified%20Website%20Authentication%20Certificates.pdf
+  - Capture: direct
+  - Downloaded: 2026-10-15 - Last opened: 2026-10-15
+- **ec2020pilot** - `EC_QWAC_Pilot_Futurium_2020-07-20_wayback2021.html` (31,353 B, sha256[:16] `588da5d45846a9e9`)
+  - Origin: https://ec.europa.eu/futurium/en/blog/commission-runs-pilot-project-qualified-web-authentication-certificates-qwacs.html
+  - Capture: Wayback snapshot 2021-08-05 (origin retired)
+  - Downloaded: 2026-10-15 - Last opened: 2026-10-15
+- **browser2020** - `BrowserVendors_QWAC_ExecSummary_2020-07-13.pdf` (157,764 B, sha256[:16] `47170732e9672f21`)
+  - Origin: vault: Resources/Qualified_Website_Authentication_Certificates_Interoperability.pdf (no public host verified)
+  - Capture: vault copy
+  - Downloaded: 2026-10-15 - Last opened: 2026-10-15
+- **cabmail2020** - `CABF_ServercertWG_MailingList_2020-02_wayback.html` (7,523 B, sha256[:16] `16b86bd2c17d9046`)
+  - Origin: https://archive.cabforum.org/pipermail/servercert-wg/2020-February/001664.html
+  - Capture: Wayback snapshot 2020 (origin TLS-broken)
+  - Downloaded: 2026-10-15 - Last opened: 2026-10-15
+- **rfc5755** - `RFC5755_AttributeCertificates_2010.txt` (101,482 B, sha256[:16] `444553b1e8d7312d`)
+  - Origin: https://www.rfc-editor.org/rfc/rfc5755.txt
+  - Capture: direct
+  - Downloaded: 2026-10-15 - Last opened: 2026-10-15
+- **etsi4124** - `ETSI_EN_319_412-4_v1.4.1_2025.pdf` (90,916 B, sha256[:16] `79f417b8d97961e2`)
+  - Origin: https://www.etsi.org/deliver/etsi_en/319400_319499/31941204/01.04.01_60/en_31941204v010401p.pdf
+  - Capture: direct
+  - Downloaded: 2026-10-15 - Last opened: 2026-10-15
+- **eidas2024** - `EURLEX_2024-1183_OJ_wayback.html` (804,032 B, sha256[:16] `cb3d3bdb4799edbb`)
+  - Origin: https://eur-lex.europa.eu/eli/reg/2024/1183/oj
+  - Capture: Wayback snapshot 2024-05-01 (EUR-Lex bot-blocked)
+  - Downloaded: 2026-10-15 - Last opened: 2026-10-15
+- **commission2024** - `EURLEX_C-2024-6771_Commission_Statement_wayback.html` (18,344 B, sha256[:16] `b6a11195cbf2a23f`)
+  - Origin: https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=OJ:C_202406771
+  - Capture: Wayback snapshot 2025-09-04 (EUR-Lex bot-blocked)
+  - Downloaded: 2026-10-15 - Last opened: 2026-10-15
+- **eidas2024mirror** - `eIDAS2_Article45_Mirror.html` (25,278 B, sha256[:16] `e8074a3e924b8467`)
+  - Origin: https://www.european-digital-identity-regulation.com/Article_45_%28Regulation_EU_2024_1183%29.html
+  - Capture: direct
+  - Downloaded: 2026-10-15 - Last opened: 2026-10-15
+- **eidas2history** - `eIDAS_AmendmentHistory_Emendrix.html` (30,093 B, sha256[:16] `c105e4cdca7ed33a`)
+  - Origin: https://emendrix.eu/acts/32014R0910/
+  - Capture: direct
+  - Downloaded: 2026-10-15 - Last opened: 2026-10-15
+- **mozilla2020consult** - `Mozilla_eIDAS_OpenConsultation_2020.pdf` (220,718 B, sha256[:16] `ccd7b0a71fb5c6c6`)
+  - Origin: https://blog.mozilla.org/netpolicy/files/2020/10/2020-10-01-eIDAS-Open-Public-Consultation-EU-Commission-.pdf
+  - Capture: direct
+  - Downloaded: 2026-10-15 - Last opened: 2026-10-15
+- **mozilla2020blog** - `Mozilla_NetPolicy_Blog_2020-10-08.html` (70,889 B, sha256[:16] `1e35d0a497422eca`)
+  - Origin: https://blog.mozilla.org/netpolicy/2020/10/08/the-eus-current-approach-to-qwacs-qualified-website-authentication-certificates-will-undermine-security-on-the-open-web/
+  - Capture: direct
+  - Downloaded: 2026-10-15 - Last opened: 2026-10-15
+- **etsi1194115** - `ETSI_TS_119_411-5_v2.1.1.pdf` (104,453 B, sha256[:16] `8394c2de60f811fa`)
+  - Origin: https://www.etsi.org/deliver/etsi_ts/119400_119499/11941105/02.01.01_60/ts_11941105v020101p.pdf
+  - Capture: direct
+  - Downloaded: 2026-10-15 - Last opened: 2026-10-15
+- **rfc6454** - `RFC6454_WebOriginConcept_2011.txt` (41,363 B, sha256[:16] `6a42d01bf407e872`)
+  - Origin: https://www.rfc-editor.org/rfc/rfc6454.txt
+  - Capture: direct
+  - Downloaded: 2026-10-15 - Last opened: 2026-10-15
+- **rfc8446** - `RFC8446_TLS1.3_2018.txt` (337,736 B, sha256[:16] `47871bc8820a2c3b`)
+  - Origin: https://www.rfc-editor.org/rfc/rfc8446.txt
+  - Capture: direct
+  - Downloaded: 2026-10-15 - Last opened: 2026-10-15
+- **rfc6376** - `RFC6376_DKIM_2011.txt` (176,999 B, sha256[:16] `00ae1e26aa19e0b8`)
+  - Origin: https://www.rfc-editor.org/rfc/rfc6376.txt
+  - Capture: direct
+  - Downloaded: 2026-10-15 - Last opened: 2026-10-15
+- **rfc6698** - `RFC6698_DANE_2012.txt` (84,034 B, sha256[:16] `daecd0cdee8d8b88`)
+  - Origin: https://www.rfc-editor.org/rfc/rfc6698.txt
+  - Capture: direct
+  - Downloaded: 2026-10-15 - Last opened: 2026-10-15
+- **rfc6960** - `RFC6960_OCSP_2013.txt` (82,037 B, sha256[:16] `7e63ffa1ea2ce273`)
+  - Origin: https://www.rfc-editor.org/rfc/rfc6960.txt
+  - Capture: direct
+  - Downloaded: 2026-10-15 - Last opened: 2026-10-15
+- **rfc9162** - `RFC9162_CertificateTransparency_2021.txt` (128,266 B, sha256[:16] `a0e432ce7580c99f`)
+  - Origin: https://www.rfc-editor.org/rfc/rfc9162.txt
+  - Capture: direct
+  - Downloaded: 2026-10-15 - Last opened: 2026-10-15
+- **rfc8615** - `RFC8615_WellKnownURIs_2019.txt` (26,866 B, sha256[:16] `02d45caeb86c0019`)
+  - Origin: https://www.rfc-editor.org/rfc/rfc8615.txt
+  - Capture: direct
+  - Downloaded: 2026-10-15 - Last opened: 2026-10-15
+- **rfc7515** - `RFC7515_JWS_2015.txt` (131,110 B, sha256[:16] `ecbf84674118e625`)
+  - Origin: https://www.rfc-editor.org/rfc/rfc7515.txt
+  - Capture: direct
+  - Downloaded: 2026-10-15 - Last opened: 2026-10-15
+- **rfc7258** - `RFC7258_PervasiveMonitoring_2014.txt` (13,396 B, sha256[:16] `7c448b871908ff80`)
+  - Origin: https://www.rfc-editor.org/rfc/rfc7258.txt
+  - Capture: direct
+  - Downloaded: 2026-10-15 - Last opened: 2026-10-15
+- **rfc5755** - `RFC5755_AttributeCertificates_2010.txt` (101,482 B, sha256[:16] `444553b1e8d7312d`)
+  - Origin: https://www.rfc-editor.org/rfc/rfc5755.txt
+  - Capture: direct
+  - Downloaded: 2026-10-15 - Last opened: 2026-10-15
+- **cabpres2020** - `CABF_QWAC_Presentation_2020.pdf` (114,702 B, sha256[:16] `37051fbaf3b10aa7`)
+  - Origin: https://cabforum.org/uploads/24-QWAC-Presentation.pdf
+  - Capture: direct
+  - Downloaded: 2026-10-15 - Last opened: 2026-10-15
+- **webkit2019** - `WebKit_ITP2.3_2019-09-23.html` (42,212 B, sha256[:16] `7f69f52522e5528d`)
+  - Origin: https://webkit.org/blog/9521/intelligent-tracking-prevention-2-3/
+  - Capture: direct
+  - Downloaded: 2026-10-15 - Last opened: 2026-10-15
+- **li2022** - `Li2022_IEEEXplore_Landing.html` (45,579 B, sha256[:16] `e032dc384a44b487`)
+  - Origin: https://ieeexplore.ieee.org/document/9610617/ (resolved via doi.org)
+  - Capture: Wayback snapshot 2022-02-05
+  - Downloaded: 2026-10-15 - Last opened: 2026-10-15
+- **entschew2022** - `Entschew2022_NewEIDASBeginningForQWACs_DuD_SpringerLanding.html` (257,997 B, sha256[:16] `7a459f26b8125ea3`)
+  - Origin: https://link.springer.com/article/10.1007/s11623-022-1591-x
+  - Capture: direct landing (full text paywalled)
+  - Downloaded: 2026-10-15 - Last opened: 2026-10-15
+
+- **crtsh** - `CT_PROBE_google_com_2026-10-15.json` (query result, aggregated by this paper's probe)
+  - Origin: https://crt.sh/ (POST q=www.google.com, exclude=expired)
+  - Capture: direct API result, retrieved 2026-10-15
+  - Downloaded: 2026-10-15 - Last opened: 2026-10-15
+
+## Remote-only (publisher access blocked, no local file possible)
+
+- **dikshit2025** - SSRN abstract page returns HTTP 403 to scripted access and no Wayback snapshot exists (checked 2026-10-15). DOI verified via Crossref: 10.2139/ssrn.5784176. Retrieve manually in a browser session.
+- EUR-Lex live pages: automated access returns HTTP 202 with empty body (bot protection). Archived snapshots of both OJ documents are stored above; the Commission statement content was content-verified against the snapshot.
+- EV Guidelines v1.7.3: canonical CAB Forum PDF URL not resolvable (404 guesses rejected); the CA/B Forum maintains the guidelines as a versioned markdown mirror on GitHub (cabforum/servercert, docs/EVG.md), stored above.
+
+## 2026-10-29 additions (user-led)
+
+- **aclTemplate** - `Resources/latexTemplate/` (5 files, hashed above in the note): seminar-provided ACL LaTeX template.
+  - Origin: seminar distribution (coaching session)
+  - Downloaded: files dated 2026-10-28 - Registered: 2026-10-29 - Last opened: 2026-10-29
+- **thSlideMaster** - `Resources/Slide Master Powerpoint.pptx` (21 MB)
+  - Origin: seminar distribution
+  - Downloaded: file dated 2026-10-29 - Registered: 2026-10-29 - Last opened: not yet verified

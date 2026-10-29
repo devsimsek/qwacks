@@ -1,0 +1,9 @@
+main.aux
+main.log
+main.bbl
+main.blg
+main.run.xml
+main.xdv
+main.synctex.gz
+*.bak
+.DS_Store
