@@ -119,20 +119,20 @@ A page load moves through a state machine that the user never sees. The browser 
 \node[comp, fill=gray!14, minimum width=24mm] (ua) at (0,0) {Browser};
 \node[comp, fill=green!12, minimum width=30mm] (srv) at (6.2,0) {\texttt{https://example.com}};
 \draw[arr] (ua) -- node[above, font=\footnotesize]{one \ac{TLS} connection} (srv);
-\node[draw, dashed, align=center, font=\footnotesize\itshape, text width=58mm] (assume) at (3.1,1.9)
-  {Regulatory assumption: one \ac{URL} $\mapsto$ one connection\\ $\mapsto$ one certificate $\mapsto$ one legal identity};
-\draw[arr, dashed] (assume) -- (srv);
+\node[draw, dashed, align=center, font=\footnotesize\itshape, text width=58mm] (assume) at (3.1,1.7)
+  {Regulatory assumption: one \ac{URL} $\mapsto$ one connection,\ one certificate, one legal identity};
+\draw[arr, dashed] (assume.south) -- (srv.north);
 
 % ---- right panel: page assembly in a real browser
 % AI Disclosure: Used model gpt-6.1 sol
-\begin{scope}[shift={(12.6,0)}]
-  \node[comp, fill=gray!14, minimum width=24mm] (br) at (0,0) {Browser};
-  \node[comp, fill=yellow!25, text width=40mm] (cache) at (6.6,2.0) {Disk cache: scripts and images\\ \footnotesize no network activity};
-  \node[comp, fill=blue!10, text width=40mm] (cdn1) at (7.4,0.7) {\ac{CDN} 1: \texttt{img.example.com}\\ \footnotesize own certificate, own operator};
-  \node[comp, fill=blue!10, text width=40mm] (cdn2) at (7.4,-0.7) {\ac{CDN} 2: \texttt{fonts.example.com}\\ \footnotesize own certificate};
-  \node[comp, fill=red!10, text width=40mm] (frame) at (6.6,-2.0) {Iframe: \texttt{pay.example.com}\\ \footnotesize different origin, own connection};
+\begin{scope}[shift={(12.6,-0.3)}]
+  \node[comp, fill=gray!14, minimum width=24mm] (br) at (0,0.8) {Browser};
+  \node[comp, fill=yellow!25, text width=40mm] (cache) at (6.2,3.4) {Disk cache: scripts and images\\ \footnotesize no network activity};
+  \node[comp, fill=blue!10, text width=40mm] (cdn1) at (6.2,1.1) {\ac{CDN} 1: \texttt{img.example.com}\\ \footnotesize own certificate, own operator};
+  \node[comp, fill=blue!10, text width=40mm] (cdn2) at (6.2,-1.2) {\ac{CDN} 2: \texttt{fonts.example.com}\\ \footnotesize own certificate};
+  \node[comp, fill=red!10, text width=40mm] (frame) at (6.2,-3.5) {Iframe: \texttt{pay.example.com}\\ \footnotesize different origin, own connection};
   \foreach \n in {cache, cdn1, cdn2, frame}
-    \draw[arr] (br) -- (\n);
+    \draw[arr] (br) -- (\n.west);
 \end{scope}
 \end{tikzpicture}%
 }
@@ -175,7 +175,7 @@ This coupling creates an agility problem and an incident-response problem. Routi
 % ---- lane B: domain-bound lifecycle
 \node[boxst, fill=green!10, text width=31mm] (b1) at (0,-1.6) {\ac{nt-QWAC} bound to the domain};
 \node[boxst, fill=green!10, text width=37mm] (b2) at (4.6,-1.6) {Operator rotates \ac{TLS} certificates freely};
-\node[boxst, fill=green!10, text width=37mm] (b3) at (9.2,-1.6) {QWAC and binding published at \texttt{/.well-known/eidas}};
+\node[boxst, fill=green!10, text width=37mm] (b3) at (9.2,-1.6) {QWAC and binding\\ at \texttt{/.well-known/eidas}};
 \node[boxst, fill=green!22, text width=30mm] (b4) at (13.6,-1.6) {Browser validates from the Origin};
 \foreach \p/\q in {b1/b2, b2/b3, b3/b4}
   \draw[arr] (\p) -- (\q);

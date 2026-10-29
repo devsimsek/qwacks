@@ -148,3 +148,8 @@ Every file below is cited from the paper; keep this folder with the repository.
 - **thSlideMaster** - `Resources/Slide Master Powerpoint.pptx` (21 MB)
   - Origin: seminar distribution
   - Downloaded: file dated 2026-10-29 - Registered: 2026-10-29 - Last opened: not yet verified
+- **crtsh-csv** - `2026-10-29_wwwgooglecom.csv` (raw crt.sh export, 2,929 rows, 2007-05-03 first record)
+  - Origin: https://crt.sh/ (q=www.google.com, full history incl. expired)
+  - Retrieval: 2026-10-29 (user-led) - Registered: 2026-10-29 - Last opened: 2026-10-29
+  - sha256[:16]: `910401f534a69e9a`
+  - Reconciliation with the JSON probe: valid entries 25, distinct (issuer, not_before, not_after) tuples 15, issuers 3 (Google Trust Services WE2/WR2, Let's Encrypt YR2). Paper text (24 distinct on 2026-10-15) stays date-stamped to its own probe; issuer count agrees (3), distinct count moved with rotation between the two dates.
