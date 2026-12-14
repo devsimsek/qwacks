@@ -26,13 +26,16 @@ never demanded a connection binding in the first place.
 
 What you get after the rebuild: the domain-bound nt-QWAC design, which
 satisfies eIDAS inside web architecture instead of against it, and less
-work for everyone. The essay body is 8+ pages excluding references.
+work for everyone. The final version is built on the seminar-provided
+ACL template, two-column; the body runs about eight pages excluding
+references and back matter.
 
 ## Contents
 
 ```
 .
 ├── main.tex         essay source (author-year thebibliography inlined, alphabetical per the assessment criteria)
+├── acl.sty          seminar-provided ACL style file (the paper builds on it)
 ├── references.bib   structured citation database
 ├── justfile         build recipes
 ├── main.pdf         compiled output
@@ -49,8 +52,9 @@ just build
 ```
 
 That's tectonic, and there is no biber or bibtex to worry about: the
-bibliography is static. All 30 `\bibitem` keys match the `\cite` keys 1:1
-in first-citation order.
+bibliography is a static author-year list inlined in main.tex, alphabetical.
+The text carries the citations as literal author-year references; every
+listed work is cited in the body.
 
 ## Sources
 

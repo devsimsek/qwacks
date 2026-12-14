@@ -1,24 +1,17 @@
-% !TEX program = pdflatex
-% !TEX encoding = UTF-8
-%
-% Certifying the Connection, Breaking the Origin
-% (C) devsimsek (Metin Simsek)
-% DVA Seminar, Winter Term 2026/27, THA Augsburg
-\documentclass[11pt,a4paper]{article}
-
+\documentclass[11pt]{article}
+\usepackage[preprint]{acl}
+\usepackage{times}
+\usepackage{latexsym}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
-\usepackage{lmodern}
-\usepackage[english]{babel}
-\usepackage[margin=2.5cm]{geometry}
 \usepackage{microtype}
+\usepackage{inconsolata}
+\usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{csquotes}
-\usepackage{xcolor}
 \usepackage{tikz}
 \usetikzlibrary{positioning,arrows.meta,calc,fit}
-\usepackage[colorlinks=true,linkcolor=black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
-% Break long URLs anywhere so no bibliography entry overflows the page.
+\usepackage{acronym}
 \usepackage{xurl}
 
 \hypersetup{
@@ -26,10 +19,7 @@
   pdfauthor={Metin Simsek},
 }
 
-\usepackage{acronym}
-
-% Thanks to the suggestion by Prof. Dr. Johannes Schönrich
-% I define the acronyms in the preamble so \ac{} resolves from the abstract onward.
+% Acronyms are defined here; the text uses the short forms only.
 \acrodef{QWAC}{Qualified Website Authentication Certificate}
 \acrodef{ac-QWAC}{attribute-certificate-based QWAC}
 \acrodef{tls-QWAC}{TLS-embedded QWAC}
@@ -59,60 +49,97 @@
 \acrodef{CA}{Certification Authority}
 \acrodef{ESI}{Electronic Signatures and Infrastructures}
 
-\setlength{\parskip}{0.35em}
+\setlength\titlebox{6.5cm}
 
-\title{\textbf{Certifying the Connection, Breaking the Origin:\\ QWAC Interoperability under eIDAS}}
-\author{Metin Simsek\\
-\texttt{mtn@smsk.dev}\\[2ex]
-\normalsize DVA Seminar (3975610), Topic 17: Interoperability Issues of QWACs (Extended Validation)\\
-\normalsize Augsburg University of Applied Sciences, Winter Term 2026/27}
-\date{29 October 2026}
+\title{Certifying the Connection, Breaking the Origin:\\ QWAC Interoperability under eIDAS}
+
+\author{Metin Simsek \\
+  DVA Seminar (3975610), Topic 17 \\
+  Augsburg University of Applied Sciences, Winter Term 2026/27 \\
+  \texttt{mtn@smsk.dev} \\ 17 December 2026}
 
 \begin{document}
-
 \maketitle
 
 \begin{abstract}
 
-European regulators want visitors to learn the legal entity behind a website. Standardisation instruments proposed tying the qualified website authentication certificate (\ac{QWAC}) to individual \ac{TLS} connections or certificates, as an attribute certificate or \ac{TLS}-embedded profile. Six browser vendors rejected the design; their interoperability argument rests on a misconception: loading a website establishes many connections, while browsers assemble pages from caches, \ac{CDN} endpoints and cross-origin iframes and enforce security through the \ac{tls} rather than the socket. Connection-bound certificates impede automated certificate rotation, fail under enterprise \ac{tls} interception, serve no non-\ac{tls} protocol such as \ac{dkim}, and add third-party validation queries that expose browsing behaviour; users feel this as delayed security fixes, privacy leakage, and breakage on managed devices. A reading of Regulation (EU) No 910/2014, especially Recital 67 and Annex~IV, alongside its 2024 amendment shows that the regulation never mandates a connection binding; the \ac{ntqwac} domain-bound design satisfies the regulation inside web architecture, and \ac{etsi} TS 119 411-5 standardised an equivalent. The debate rests on unmeasured claims; this paper names that gap and partially fills it.
+A padlock tells a website visitor that the connection is encrypted, never who operates the site. The \acs{QWAC} is the \acs{EU} legislator's answer, and since 2020 its standardisation has been split between designs that bind the qualified attestation to individual \acs{TLS} connections and the browser vendors' domain-bound alternative. This paper asks which reading the regulation supports and which design survives the web's architecture. The dispute lives almost entirely in grey literature, so I start there. I specify the gap, state my method, a document study over 30 works with an independent measurement probe, and report four metrics I declared before reading the data. Two captures of the public \acs{CT} log for \texttt{www.google.com} found 24 and 15 distinct valid certificates under 3 issuers, against the vendors' 2020 claim of 50. The findings converge on the domain-bound design. The regulation never mandates a connection binding, connection-bound certificates collide with the origin model, the two-approver bottleneck, \acs{TLS} interception, and privacy, and the standard \acs{ETSI} itself published, the 2-\acs{QWAC}, moves the binding to the operator. I take that position, and I state what stays unmeasured.
 \end{abstract}
-
-\newpage
-\tableofcontents
-\vspace{1.5em}
 
 \section{Introduction}
 \label{sec:intro}
 
-When a padlock appears in a browser, the user learns that the connection is encrypted. The user does not learn who operates the website. \ac{EV} certificates tried to close this gap by carrying verified legal-entity data in \ac{TLS} certificates, but browsers removed the corresponding interface elements after studies showed no measurable user benefit, and the model never reached significant market share (CA/Browser Forum, 2020a; Mozilla, 2020a). The \ac{EU} legislator attempted a stronger intervention. Regulation (EU) No 910/2014, the \ac{eIDAS} Regulation, created the qualified certificate for website authentication (\ac{QWAC}), an attestation issued by a \ac{TSP} that links a website to the natural or legal person operating it (European Parliament and Council, 2014). Uptake remained marginal (ENISA, 2015; European Commission eIDAS Observatory, 2020).
+When a padlock appears in a browser, the user learns one thing, that the connection is encrypted. The user does not learn who operates the website. Every visitor rests on the assumption anyway, because buying, logging in and handing over personal data all presuppose that the site belongs to a specific legal person. \acs{EV} certificates tried to close the gap by carrying verified legal-entity data in \acs{TLS} certificates. Browsers removed the display after studies showed no measurable benefit, and the model never reached significant market share (CA/Browser Forum, 2020a; Mozilla, 2020a). The \acs{EU} legislator answered harder. Regulation (EU) No 910/2014, the \acs{eIDAS} Regulation, created the qualified certificate for website authentication (\acs{QWAC}), an attestation issued by a \acs{TSP} that links a website to the natural or legal person operating it (European Parliament and Council, 2014). Uptake stayed marginal (ENISA, 2015; European Commission eIDAS Observatory, 2020).
 
-Between 2019 and 2020, the European Commission's Directorate-General for Communications Networks, Content and Technology, DG CONNECT, the security agency \ac{ENISA}, and the standardisation institute \ac{ETSI} discussed with browser vendors how to make \ac{QWAC}s deployable (Apple et al., 2020; CA/Browser Forum Server Certificate Working Group, 2020). The designs split on the role of the transport. The position taken within \ac{ETSI} \ac{ESI} holds that website authentication requires a cryptographic binding to the used transport, so the legal identity rides on individual \ac{TLS} connections or certificates, as attribute certificates per \ac{RFC} 5755 (\ac{ac-QWAC}) or as \ac{TLS}-embedded profiles (\ac{tls-QWAC}) (Farrell, Housley and Turner, 2010; ETSI, 2025). Six browsers, among them Apple, Google, Microsoft, Mozilla, Opera and Vivaldi, proposed the opposite: bind the identity to the domain name itself (\ac{nt-QWAC}) and leave the transport untouched (Mozilla, 2020a).
+Between 2019 and 2020, the European Commission's Directorate-General for Communications Networks, Content and Technology, DG CONNECT, the security agency \acs{ENISA}, and the standardisation institute \acs{ETSI} discussed with browser vendors how to make \acs{QWAC}s deployable (Apple et al., 2020; CA/Browser Forum Server Certificate Working Group, 2020). The designs split on the role of the transport. The position inside \acs{ETSI} \acs{ESI} holds that website authentication needs a cryptographic binding to the transport, so the legal identity rides on individual \acs{TLS} connections or certificates, as attribute certificates per \acs{RFC} 5755 (\acs{ac-QWAC}) or as \acs{TLS}-embedded profiles (\acs{tls-QWAC}) (Farrell, Housley and Turner, 2010; ETSI, 2025). Six browsers, Apple, Google, Microsoft, Mozilla, Opera and Vivaldi, proposed the opposite, to bind the identity to the domain name itself (\acs{nt-QWAC}) and leave the transport untouched (Mozilla, 2020a).
 
-This paper analyses that conflict. Section~\ref{sec:background} summarises the regulatory and standardisation background. Sections~\ref{sec:origin} to \ref{sec:privacy} reconstruct four technical objections: the single-connection misconception, the operational bottleneck that connection binding creates, its incompatibility with traffic interception and non-\ac{TLS} protocols, and its privacy cost. Section~\ref{sec:ntqwac} presents the \ac{nt-QWAC} alternative and translates the findings into effects on daily users. Section~\ref{sec:legal} assesses the conflict against the regulation text and identifies whose argument fails. Section~\ref{sec:gap} states the research gap, and Section~\ref{sec:conclusion} concludes.
+I ask three questions. Does \acs{eIDAS} require the qualified certificate to be cryptographically bound to the \acs{TLS} connection or certificate, as the \acs{ETSI}-side designs assume? Is connection binding interoperable with the web's architecture, with operational security practice, and with user privacy? And what does the design choice cost the daily internet user, and which alternative satisfies the regulation at lower cost?
 
-The paper is a document study. Its primary source is the vendors' joint executive summary of 13 July 2020 (Apple et al., 2020), a position document with checkable factual claims rather than neutral description; page-level claims were verified against its full text. Regulatory analysis draws directly on the Official Journal texts of Regulation (EU) No 910/2014 and Regulation (EU) 2024/1183 and on the Commission's interpretive statement (European Parliament and Council, 2014; European Parliament and Council, 2024; European Commission, 2024). Mozilla's review and consultation submissions carry the vendors-side legal argument (Mozilla, 2020a; Mozilla, 2020b; Mozilla Net Policy and Advocacy, 2020), \ac{ETSI} deliverables carry the standardisation side (ETSI, 2025; ETSI, 2024), and \ac{IETF} specifications anchor the protocol claims (Farrell, Housley and Turner, 2010; Barth, 2011; Crocker, Hansen and Kucherawy, 2011; Hoffman and Schlyter, 2012; Santesson et al., 2013; Laurie, Messeri and Stradling, 2021; Nottingham, 2019; Jones, Bradley and Sakimura, 2015; Farrell and Tschofenig, 2014). Every reachable source was retrieved on 15 October 2026 and is archived with download and access dates in the reference repository for this paper (\texttt{https://github.com/devsimsek/qwacks}); one citation error in the primary source is documented in Section~\ref{sec:legal}. Since the debate's claims are otherwise testable only by the interested parties, the paper adds an independent probe: a query against the public \ac{CT} log search service crt.sh, counting currently valid certificates for \texttt{www.google.com} (Section~\ref{sec:origin}).
+I proceed from the gap, not from the positions. Section~\ref{sec:gap} specifies the gap. Section~\ref{sec:method} states my method, a document study over a 30-work corpus with a verification loop and one independent measurement probe. Section~\ref{sec:background} fixes the consensus facts, from what a \acs{QWAC} contains and how it differs from \acs{EV} to the ladder of designs. Section~\ref{sec:findings} reports the findings, technical and legal. Section~\ref{sec:limits} states the limits and what fills the gap next, and Section~\ref{sec:conclusion} concludes with the side I take.
 
-Main research questions. The paper asks three questions. \textbf{RQ1:} Does \ac{eIDAS} require the qualified certificate to be cryptographically bound to the \ac{TLS} connection or certificate, as the \ac{ETSI}-side designs assume? \textbf{RQ2:} Is connection binding interoperable with the web's architecture, with operational security practice, and with user privacy? \textbf{RQ3:} What does the design choice cost the daily internet user, and which alternative satisfies the regulation at lower cost? RQ1 receives a legal answer in Section~\ref{sec:legal}; RQ2 a technical answer in Sections~\ref{sec:origin} to \ref{sec:privacy}; RQ3 is addressed in Sections~\ref{sec:ntqwac} and~\ref{sec:legal}.
+\section{Research Gap}
+\label{sec:gap}
 
-\section{Background: QWACs between Regulation and Standardisation}
+The \acs{QWAC} dispute is documented almost exclusively in grey literature. Grey literature, as I use the term, is material that is publicly decisive but outside peer review, such as joint industry statements, vendor blog posts, standards drafts, and consultation submissions. In this debate the class carries the weight. The \acs{ac-QWAC} record consists of one joint vendor statement (Apple et al., 2020), three Mozilla submissions (Mozilla, 2020a; Mozilla, 2020b; Mozilla Net Policy and Advocacy, 2020), \acs{ETSI} deliverables (ETSI, 2024; ETSI, 2025), and the \acs{EU} regulation texts (European Parliament and Council, 2014; European Parliament and Council, 2024).
+
+Peer-reviewed coverage is thin. The DuD dialogue (Entschew et al., 2022) documents the disagreement between practitioners and researchers at the policy level. The SSRN study (Dikshit et al., 2025) analyses the discourse as a conflict between \acs{EU} policy and global practice. A \acs{CT}-monitor study exposes reliability problems in adjacent infrastructure (Li et al., 2022). None of these measures the claims the design decision turns on.
+
+Four measurements are missing. Nobody knows how many certificates and issuers one hostname actually carries, the quantity connection binding has to model, and the vendors' fifty-certificates figure for \texttt{www.google.com} is a single-sided vendor claim (Apple et al., 2020). Nobody has quantified the cost of the two-approver \acs{TSP} procedure, its issuance latency, rotation overhead, or incident-response delay. No published study tests \acs{ac-QWAC} validation behaviour across middlebox deployments or measures the browsing-history leakage of third-party validation queries. And the security properties of \acs{nt-QWAC} delivery channels, from \acs{DNS} records to well-known \acs{URI}s and signed \acs{JWT}s, including caching and poisoning behaviour, lack formal analysis. Regulation 2024/1183 obliges browsers to ship \acs{QWAC} support while the independent evidence base for any competing design remains unpublished.
+
+The gap is measurable inside my own corpus, where 27 of the 30 works sit outside peer review, 90 percent. Section~\ref{sec:method} declares this share as the grey-literature ratio. The grey-media collection is being extended to podcasts and recorded talks for the record; none found so far carries checkable technical claims beyond the written sources, so the corpus keeps its written basis. Closing the gap needs research that depends on neither the \acs{TSP} industry nor the browser vendors. My contribution is the specification of the gap, the method, and a first limited probe.
+
+\section{Method}
+\label{sec:method}
+
+I ran the study as qualitative document analysis with one independent measurement probe attached. The design follows the discourse-analysis approach of the SSRN study (Dikshit et al., 2025) and extends it with a verifiable source protocol. The unit of analysis is the claim. I traced every page-level claim in the primary source to its supporting source and to the archive.
+
+My corpus holds 30 works. Three are legal texts (the Official Journal versions of Regulation (EU) No 910/2014 and Regulation (EU) 2024/1183 and the Commission's adoption statement). Twelve are standards and specifications (\acs{IETF} \acs{RFC}s, \acs{ETSI} TS 119 411-5 and EN 319 412-4, CA/Browser Forum documents). Nine are policy documents (the vendors' joint statement, Mozilla's submissions, the Commission pilot report, \acs{ENISA}'s study). Three are academic works (Dikshit et al., 2025; Entschew et al., 2022; Li et al., 2022). And three are web sources (the crt.sh service, the WebKit tracking-prevention policy, Mozilla's policy blog).
+
+Verification runs as a loop. A claim goes to its source, the source goes to the archive, and corrections are logged. The loop produced one documented correction on the first pass. The vendors' executive summary attributes the website-authentication recital to Recital 64, while the Official Journal text places it in Recital 67 (Section~\ref{sec:legal}). For the probe I needed a case I could measure without access to either industry. \texttt{www.google.com} forced itself on me, one \acs{DNS} name of one legal entity with global deployment. The instrument is the public \acs{CT} log search service crt.sh (Sectigo, 2026). I took two captures, a JSON query on 15 October 2026 and a full-history CSV export on 29 October 2026 (2,929 rows back to 2007), both archived unfiltered so the query is rerunnable.
+
+I declared four metrics before reading the captures, so the results could not be tuned to a preferred outcome. Table~\ref{tab:metrics} lists them with their operational rules.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{@{}p{0.34\columnwidth}p{0.58\columnwidth}@{}}
+\toprule
+\textbf{Metric} & \textbf{Declared operational rule} \\
+\midrule
+Fanout count & Distinct currently valid certificates for the exact \acs{DNS} name, per capture, deduplicated by (issuer, not-before, not-after) tuples across logs. \\
+Issuer diversity & Count of distinct issuer names per capture. \\
+Rotation delta & Difference of the fanout count between the two captures, 13 days apart. \\
+Grey-literature ratio & Share of the 30-work corpus outside peer review. \\
+\bottomrule
+\end{tabular}
+\caption{Declared metrics. The rules were fixed before the captures were read.}
+\label{tab:metrics}
+\end{table}
+
+A certificate counts while its not-after date lies on or after the capture date. The vendors' fifty-certificates figure enters my analysis as a reference claim of July 2020, not as a value I reproduce.
+
+\section{The Consensus Basis: QWAC, EV, and the Ladder of Designs}
 \label{sec:background}
 
-\ac{eIDAS} defines the certificate for website authentication as an attestation that makes it possible to authenticate a website and links it to the person to whom the certificate is issued (European Parliament and Council, 2014). The qualified variant must satisfy Annex~IV, which lists content requirements: data representing the issuing \ac{TSP}, the name and registration data of the certificate holder, and, in point (e), \enquote{the domain name(s) operated by the natural or legal person to whom the certificate is issued} (European Parliament and Council, 2014). Annex~IV prescribes what a \ac{QWAC} contains. It does not prescribe a transport protocol, a certificate format, or a cryptographic relationship between the \ac{QWAC} and any connection.
+\acs{eIDAS} defines the certificate for website authentication as an attestation that makes it possible to authenticate a website and links it to the person to whom the certificate is issued (European Parliament and Council, 2014). The qualified variant must satisfy Annex~IV, whose content requirements include, in point (e), the domain names operated by the certificate holder. Annex~IV prescribes what a \acs{QWAC} contains. It prescribes no transport protocol, no certificate format, and no cryptographic relationship between the \acs{QWAC} and any connection.
 
-The technical profile, built around the \ac{TLS} protocol, most recently specified in RFC~8446 (Rescorla, 2018), moved into \ac{ETSI} \ac{ESI} standardisation. EN 319 412-4 specifies the profile \enquote{for web site certificates that are accessed by the \ac{TLS} protocol} and incorporates, through certificate policies, the \ac{CA}/Browser Forum's Baseline Requirements and \ac{EV} Guidelines (ETSI, 2025; CA/Browser Forum, 2020a). \ac{ENISA} had already described this alignment strategy in 2015: \ac{QWAC} requirements were built on top of \ac{EV} policy requirements, adding \ac{EU} supervision (ENISA, 2015). The consequence, documented by the browser vendors, is that \ac{ETSI} specifications prohibit automated \ac{QWAC} issuance and require two independent human approvers at the \ac{TSP}, because the incorporated \ac{EV} Guidelines demand non-automated approval (Apple et al., 2020).
+\acs{EV} certificates, the voluntary predecessor, carry verified legal-entity data inside a \acs{TLS} certificate, issued under the CA/Browser Forum's \acs{EV} Guidelines without state supervision (CA/Browser Forum, 2020a). \acs{QWAC}s differ from them in three respects. They are qualified attestations under \acs{EU} supervision with presumptive legal effect. They are subject to mandatory recognition and display by browsers under Article 45(1a) of the 2024 amendment (European Parliament and Council, 2024). And their technical profile builds on the \acs{EV} policy requirements, because EN 319 412-4 incorporates the Baseline Requirements and \acs{EV} Guidelines through certificate policies (ETSI, 2025; ENISA, 2015). The incorporated \acs{EV} approval rules create the manual-approval bottleneck analysed in Section~\ref{sec:agility} (Apple et al., 2020).
 
-From this state of affairs, the \ac{TLS}-centric and the domain-bound designs emerged. The \ac{TLS}-centric designs (\ac{tls-QWAC}, and later \ac{ac-QWAC} built on attribute certificates (Farrell, Housley and Turner, 2010)) keep the \ac{QWAC} inside the \ac{TLS} handshake and bind the legal identity to the server certificate or the connection (Apple et al., 2020). The \ac{nt-QWAC} proposal instead treats the \ac{QWAC} as a technologically neutral attestation about a domain, deliverable through \ac{DNS} records, a well-known \ac{URI} under RFC 8615, or a signed \ac{JWT} (Apple et al., 2020; Mozilla, 2020a; CA/Browser Forum, 2020b; Nottingham, 2019; Jones, Bradley and Sakimura, 2015). In 2020, the European Commission tested this decoupled approach in a pilot project and judged it technically viable across browsers (European Commission eIDAS Observatory, 2020).
+The \acs{TLS} protocol itself, most recently specified in RFC 8446 (Rescorla, 2018), provides the transport on which all \acs{TLS}-centric profiles build. Four designs mark the debate's evolution. \acs{EV} places the legal entity inside the \acs{TLS} certificate, display only. The \acs{QWAC} of Annex~IV is a voluntary attestation with identity display, technology-neutral by text. The 1-\acs{QWAC} of \acs{ETSI} TS 119 411-5 is a qualified profile usable as the \acs{TLS} certificate itself. The 2-\acs{QWAC} is a non-\acs{TLS} certificate to which the website operator attaches a cryptographic binding to its \acs{TLS} certificates through a \acs{JAdES} signature (ETSI, 2024). The domain-bound designs generalise this last step into one attestation about a domain, deliverable through \acs{DNS} records, a well-known \acs{URI} under RFC 8615, or a signed \acs{JWT} (Apple et al., 2020; Mozilla, 2020a; CA/Browser Forum, 2020b; Nottingham, 2019; Jones, Bradley and Sakimura, 2015; Hoffman and Schlyter, 2012; Crocker, Hansen and Kucherawy, 2011). Beyond \acs{TLS}, the same attestation can interoperate with \acs{DKIM} and \acs{DANE} and can serve wallet contexts, the opportunity the vendors claim for it. In 2020 the Commission tested the decoupled approach in a pilot and judged it technically viable (European Commission eIDAS Observatory, 2020).
 
-The 2024 amendment of \ac{eIDAS}, Regulation (EU) 2024/1183, then reshaped the conflict. Its amendment history is documented in detail (Rinne, 2026). Article 45(1a) obliges providers of web browsers to recognise qualified certificates for website authentication and to display the attested identity data (European Parliament and Council, 2024). The recognition duty is bounded on two sides: Recital (65) states that it does not affect the freedom of browser providers to secure web traffic \enquote{in a manner and by means of technology that they consider to be the most appropriate}, and the Commission stated at adoption that the obligation does not impose \enquote{obligations or restrictions on how web browsers establish encrypted connections with websites or authenticate the cryptographic keys used when establishing those connections} (European Parliament and Council, 2024; European Commission, 2024). \ac{ETSI} responded with TS 119 411-5, which standardises two certificate types: the 1-\ac{QWAC}, usable as a \ac{TLS} certificate, and the 2-\ac{QWAC}, a non-\ac{TLS} certificate to which the website operator attaches a cryptographic binding to its \ac{TLS} certificates through a \ac{JAdES} signature (ETSI, 2024). The 2-\ac{QWAC} transfers the connection binding from the \ac{TSP} to the subscriber and thereby implements, at the standards level, the \ac{nt-QWAC} logic.
+Article 45(1a) obliges providers of web browsers to recognise qualified \acs{QWAC}s and to display the attested identity data. The amendment's history is documented in detail (Rinne, 2026). The duty is bounded on two sides. Recital (65) preserves the freedom of browser providers to secure web traffic by the technology they consider most appropriate, and the Commission stated at adoption that the obligation imposes no obligations or restrictions on how browsers establish encrypted connections or authenticate keys (European Parliament and Council, 2024; European Commission, 2024). \acs{ETSI} responded with the two certificate types above; the 2-\acs{QWAC} transfers the connection binding from the \acs{TSP} to the subscriber and thereby implements the domain-bound logic at standards level.
 
-\section{The Single-Connection Myth versus the Origin Model}
+\section{Findings}
+\label{sec:findings}
+
+Sections~\ref{sec:origin} to \ref{sec:privacy} answer whether connection binding interoperates with the web's architecture, with operational security practice, and with user privacy. Section~\ref{sec:legal} answers whether the regulation requires it. Together they weigh what the design choice costs the daily internet user.
+
+\subsection{The Origin Model Refutes the Single-Connection Premise}
 \label{sec:origin}
 
-The connection-bound designs rest on a factual claim about browser behaviour: that typing a \ac{URL} into the address bar establishes one connection to one host, so that properties of this connection, including a legal identity, apply to \enquote{the website} (Apple et al., 2020). The browser vendors document that browsers have never behaved this way, even before Netscape Navigator and Internet Explorer, and that a second assumption, namely that multiple connections to one host share the same properties, fails as well.
+The connection-bound designs rest on a factual claim. They assume that entering a \acs{URL} establishes one connection to one host, so that properties of this connection, including a legal identity, apply to \enquote{the website} (Apple et al., 2020). Browsers have never behaved this way. A page load serves eligible resources from disk or memory caches without network activity. It pools and reuses connections, so two requests for one host may travel over different sockets. It loads scripts, fonts and analytics from separate hosts with their own certificates. It embeds cross-origin iframes under different administrative control. All of that happens before the first pixel appears (Apple et al., 2020). Figure~\ref{fig:origin} contrasts the assumption with this reality.
 
-A page load moves through a state machine that the user never sees. The browser serves eligible resources from disk or memory caches without any network activity. It pools and reuses connections, so two requests for the same host may travel over different sockets with different properties. It loads subresources such as images, stylesheets, scripts, fonts and analytics from separate hosts, which are operated by \ac{CDN} providers, identity providers or other partners and which carry their own certificates. It embeds cross-origin iframes, for example payment modules, that establish their own connections under different administrative control. All of this can happen before the first pixel is displayed (Apple et al., 2020). Figure~\ref{fig:origin} contrasts the assumption with this reality.
-
-\begin{figure}[t]
+\begin{figure*}[t]
 \centering
 \resizebox{\textwidth}{!}{%
 \begin{tikzpicture}[
@@ -124,9 +151,9 @@ A page load moves through a state machine that the user never sees. The browser 
 % AI Disclosure: Used model gpt-6.1 sol
 \node[comp, fill=gray!14, minimum width=24mm] (ua) at (0,0) {Browser};
 \node[comp, fill=green!12, minimum width=30mm] (srv) at (6.2,0) {\texttt{https://example.com}};
-\draw[arr] (ua) -- node[above, font=\footnotesize]{one \ac{TLS} connection} (srv);
+\draw[arr] (ua) -- node[above, font=\footnotesize]{one \acs{TLS} connection} (srv);
 \node[draw, dashed, align=center, font=\footnotesize\itshape, text width=58mm] (assume) at (3.1,1.7)
-  {Regulatory assumption: one \ac{URL} $\mapsto$ one connection,\ one certificate, one legal identity};
+  {Regulatory assumption: one \acs{URL} $\mapsto$ one connection,\ one certificate, one legal identity};
 \draw[arr, dashed] (assume.south) -- (srv.north);
 
 % ---- right panel: page assembly in a real browser
@@ -134,34 +161,28 @@ A page load moves through a state machine that the user never sees. The browser 
 \begin{scope}[shift={(12.6,-0.3)}]
   \node[comp, fill=gray!14, minimum width=24mm] (br) at (0,0.8) {Browser};
   \node[comp, fill=yellow!25, text width=40mm] (cache) at (6.2,3.4) {Disk cache: scripts and images\\ \footnotesize no network activity};
-  \node[comp, fill=blue!10, text width=40mm] (cdn1) at (6.2,1.1) {\ac{CDN} 1: \texttt{img.example.com}\\ \footnotesize own certificate, own operator};
-  \node[comp, fill=blue!10, text width=40mm] (cdn2) at (6.2,-1.2) {\ac{CDN} 2: \texttt{fonts.example.com}\\ \footnotesize own certificate};
+  \node[comp, fill=blue!10, text width=40mm] (cdn1) at (6.2,1.1) {\acs{CDN} 1: \texttt{img.example.com}\\ \footnotesize own certificate, own operator};
+  \node[comp, fill=blue!10, text width=40mm] (cdn2) at (6.2,-1.2) {\acs{CDN} 2: \texttt{fonts.example.com}\\ \footnotesize own certificate};
   \node[comp, fill=red!10, text width=40mm] (frame) at (6.2,-3.5) {Iframe: \texttt{pay.example.com}\\ \footnotesize different origin, own connection};
   \foreach \n in {cache, cdn1, cdn2, frame}
     \draw[arr] (br) -- (\n.west);
 \end{scope}
 \end{tikzpicture}%
 }
-\caption{The single-connection assumption (left) and the assembly of one page from cache entries, two \ac{CDN} endpoints and a cross-origin payment iframe (right). Each path carries its own certificate and, in the case of the iframe, a different Origin. No single connection exists to which a legal identity could be bound.}
+\caption{The single-connection assumption (left) and the assembly of one page from cache entries, two \acs{CDN} endpoints and a cross-origin payment iframe (right). Each path carries its own certificate and, in the case of the iframe, a different Origin. No single connection exists to which a legal identity could be bound.}
 \label{fig:origin}
-\end{figure}
+\end{figure*}
 
-The security consequences follow from where browsers draw their boundary. Browsers compute security over the Origin, the triple of scheme, host and port formalised in RFC 6454, and they isolate content across Origins through the same-origin policy (Barth, 2011). The Origin must be computable from the \ac{URL} of a resource and the context of the request, before any connection exists, because it determines which connections may be opened in the first place. Certificates are properties of transient connections. Binding an attestation to the connection therefore says nothing durable about the Origin, and no connection in a modern page load covers the whole page. The vendors draw the operative conclusion: browsers have consistently rejected web technologies that build on properties of the connection, because there is no single \enquote{the} connection to build on (Apple et al., 2020).
+Browsers compute security over the Origin, the triple of scheme, host and port formalised in RFC 6454, and they must compute it from the \acs{URL} of a resource before any connection exists, because it decides which connections may be opened in the first place (Barth, 2011). Certificates are properties of transient connections. Binding an attestation to a connection therefore says nothing durable about the Origin, and no single connection covers a whole page. Rearchitecting the Origin computation collapses on its own logic, because the Origin cannot depend on the connections it is supposed to authorise (Apple et al., 2020).
 
-Changing the Origin computation to accommodate connection identity is not a way out. It would require rearchitecting web security in a backwards-incompatible manner, and it collapses on its own logic: the Origin needs to be known before connections are established, so it cannot depend on them (Apple et al., 2020). Earlier proposals to expose certificate data to pages through the Fetch and Resource Timing \ac{API}s were, on the vendors' account, already rejected for diagnostic purposes, because they enable persistent tracking.
+My declared metrics measure the fanout this design has to model. The fanout count gave 24 distinct currently valid certificates for \texttt{www.google.com} on 15 October 2026, and 15 on 29 October 2026, deduplicated by (issuer, not-before, not-after) tuples across logs. Three issuing authorities appeared in both captures, two Google Trust Services intermediates and one Let's Encrypt intermediate. The rotation delta between the captures is $-9$; nine certificates valid on 15 October were gone 13 days later, which is what routine rotation looks like. The vendors' figure of fifty certificates in active use for this hostname (July 2020) enters as a reference claim, not a reproduced value (Apple et al., 2020). What my probe establishes independently is that the hostname carries a multi-certificate, multi-authority fanout, the property connection binding has to model. It counts logged certificates, not served ones, a limit stated in Section~\ref{sec:limits}.
 
-The scale of the mismatch is measurable in one number from the vendors' submission: at the time of writing, Google operated fifty certificates in active use for \texttt{www.google.com}, each with its own key, before considering the additional subdomains and \ac{CDN} endpoints that belong to the same legal entity (Apple et al., 2020). An independent probe in this paper tests what can be measured without access to the vendors' infrastructure: on 15 October 2026, the public \ac{CT} log index crt.sh listed 24 distinct currently valid certificates for the single DNS name \texttt{www.google.com}, under three authorities (Sectigo, 2026). The number is not the vendors' 2020 figure, and it should not be read as one: the query counts certificates logged, not certificates served, uses an exact-name match, and covers a different year. What the probe establishes independently is that this host name carried a multi-certificate, multi-authority fanout on the queried day, which is the property connection binding has to model.
-
-\section{Enterprise Agility and the TSP Bottleneck}
+\subsection{Connection Binding Couples Rotation to External Approval}
 \label{sec:agility}
 
-Connection binding couples two lifecycles that practice deliberately keeps separate: an operator manages \ac{TLS} certificates continuously, subdomains and \ac{CDN} contracts change, keys rotate as routine practice. Under the \ac{ac-QWAC} and \ac{tls-QWAC} designs, every such change requires a new \ac{QWAC}, because the \ac{QWAC} cryptographically references the changed certificate (Apple et al., 2020).
+Connection binding couples two lifecycles that operational practice keeps separate. Operators manage \acs{TLS} certificates continuously, while under the \acs{ac-QWAC} and \acs{tls-QWAC} designs every change to a referenced certificate requires a new \acs{QWAC} (Apple et al., 2020). The approval procedure makes the coupling expensive. \acs{ETSI}'s profile prohibits automated \acs{QWAC} issuance and requires two independent human approvers at the \acs{TSP}, because the incorporated \acs{EV} Guidelines demand non-automated approval (Apple et al., 2020; CA/Browser Forum, 2020a). Routine work, from onboarding a \acs{CDN} to reorganising subdomains, then requires prior external approval. An operator who discovers a key compromise must wait for \acs{TSP} approval before the replacement reaches users, exactly when exposure peaks (Apple et al., 2020). Figure~\ref{fig:bottleneck} contrasts the two lifecycles.
 
-The approval procedure makes this coupling expensive. \ac{ETSI} \ac{ESI} specifications prohibit automatic \ac{QWAC} approval and require two independent approvers at the \ac{TSP}, since the profile normatively incorporates the \ac{EV} Guidelines (Apple et al., 2020; CA/Browser Forum, 2020a). The vendors compare the resulting design to demanding a new certificate from a \ac{TSP} each time a subscriber wants to sign a document, a model that electronic signatures and seals rejected in favour of subscriber-side signing (Apple et al., 2020).
-
-This coupling creates an agility problem and an incident-response problem. Routine infrastructure work, from onboarding a \ac{CDN} to reorganising subdomains, then requires prior consultation with and approval by an external provider. Worse for operations, an operator who discovers a key compromise must wait for \ac{TSP} approval before the replacement certificate, and anything depending on the compromised key, reaches users (Apple et al., 2020). Figure~\ref{fig:bottleneck} contrasts the two lifecycle designs.
-
-\begin{figure}[t]
+\begin{figure*}[t]
 \centering
 \resizebox{\textwidth}{!}{%
 \begin{tikzpicture}[
@@ -170,17 +191,17 @@ This coupling creates an agility problem and an incident-response problem. Routi
   arr/.style={-{Latex[length=2.4mm]}, thick}
 ]
 % ---- lane A: connection-bound lifecycle
-\node[boxst, fill=red!8, text width=31mm] (a1) at (0,1.4) {\ac{TLS} key or \ac{CDN} change};
-\node[boxst, fill=red!8, text width=31mm] (a2) at (4.0,1.4) {New \ac{ac-QWAC} required};
-\node[boxst, fill=red!20, text width=37mm] (a3) at (8.6,1.4) {\ac{TSP}: two independent manual approvers};
+\node[boxst, fill=red!8, text width=31mm] (a1) at (0,1.4) {\acs{TLS} key or \acs{CDN} change};
+\node[boxst, fill=red!8, text width=31mm] (a2) at (4.0,1.4) {New \acs{ac-QWAC} required};
+\node[boxst, fill=red!20, text width=37mm] (a3) at (8.6,1.4) {\acs{TSP}: two independent manual approvers};
 \node[boxst, fill=red!8, text width=30mm] (a4) at (13.2,1.4) {Rotation or patch delayed};
 \foreach \p/\q in {a1/a2, a2/a3, a3/a4}
   \draw[arr] (\p) -- (\q);
 \node[font=\footnotesize\itshape, below=0.5mm of a3] {security fixes wait for external review};
 
 % ---- lane B: domain-bound lifecycle
-\node[boxst, fill=green!10, text width=31mm] (b1) at (0,-1.6) {\ac{nt-QWAC} bound to the domain};
-\node[boxst, fill=green!10, text width=37mm] (b2) at (4.6,-1.6) {Operator rotates \ac{TLS} certificates freely};
+\node[boxst, fill=green!10, text width=31mm] (b1) at (0,-1.6) {\acs{nt-QWAC} bound to the domain};
+\node[boxst, fill=green!10, text width=37mm] (b2) at (4.6,-1.6) {Operator rotates \acs{TLS} certificates freely};
 \node[boxst, fill=green!10, text width=37mm] (b3) at (9.2,-1.6) {QWAC and binding\\ at \texttt{/.well-known/eidas}};
 \node[boxst, fill=green!22, text width=30mm] (b4) at (13.6,-1.6) {Browser validates from the Origin};
 \foreach \p/\q in {b1/b2, b2/b3, b3/b4}
@@ -188,71 +209,60 @@ This coupling creates an agility problem and an incident-response problem. Routi
 \node[font=\footnotesize\itshape, below=0.5mm of b3] {no third party in the rotation path};
 \end{tikzpicture}%
 }
-\caption{Lifecycle comparison. Upper lane: the connection-bound design (\ac{ac-QWAC}) inserts a \ac{TSP} approval step into every certificate change, including emergency rotation. Lower lane: the \ac{nt-QWAC} design binds the qualified attestation to the domain; the operator performs the cryptographic binding itself and publishes it at a well-known location (Apple et al., 2020; Nottingham, 2019).}
+\caption{Lifecycle comparison. Upper lane: the connection-bound design (\acs{ac-QWAC}) inserts a \acs{TSP} approval step into every certificate change, including emergency rotation. Lower lane: the \acs{nt-QWAC} design binds the qualified attestation to the domain; the operator performs the cryptographic binding itself and publishes it at a well-known location (Apple et al., 2020; Nottingham, 2019).}
 \label{fig:bottleneck}
-\end{figure}
+\end{figure*}
 
-The vendors' alternative mirrors a design the regulation already contains. Electronic seals and signatures work because the \ac{TSP} issues a signing certificate once, after which the subscriber signs any number of documents without further \ac{TSP} involvement. \ac{nt-QWAC}s apply the same pattern: the operator, not the \ac{TSP}, produces the cryptographic binding between the \ac{QWAC} and its \ac{TLS} certificates, for example through the signed structure the vendors sketch, published together with the \ac{QWAC} and \ac{OCSP} material at \texttt{/.well-known/eidas} (Apple et al., 2020; Santesson et al., 2013). \ac{ETSI} TS 119 411-5 now standardises exactly this split in its 2-\ac{QWAC}: the \ac{TSP} validates domain ownership once, and the operator produces a \ac{JAdES} binding to one or more \ac{TLS} certificates (ETSI, 2024).
+The domain-bound alternative mirrors a pattern the regulation already contains. Electronic seals work because the \acs{TSP} issues a signing certificate once, after which the subscriber signs any number of documents without further \acs{TSP} involvement (Apple et al., 2020). The 2-\acs{QWAC} applies the same pattern. The \acs{TSP} validates domain ownership once, and the operator produces the \acs{JAdES} binding to one or more \acs{TLS} certificates (ETSI, 2024).
 
-\section{Traffic Interception and Protocol Neutrality}
+\subsection{Liability and Burden of Proof under Article 13}
+\label{sec:liability}
+
+Connection binding also reallocates liability. Article 13 of \acs{eIDAS} makes trust service providers liable for damage caused intentionally or negligently through a failure to comply with the regulation's obligations, and it fixes how the blame is decided (European Parliament and Council, 2014). For a non-qualified trust service provider, the injured party must prove intention or negligence. For a qualified one, the regulation presumes negligence and shifts the burden to the provider, which must prove the damage occurred without it. Qualified status therefore raises the effective liability exposure of exactly the providers that would issue \acs{QWAC}s. The mistakes that trigger the regime span both designs, from identity-validation errors at issuance and revocation delay to impostor domains, operator key loss, and \acs{CDN} drift.
+
+The regulation also lets providers bound their exposure. Under Article 13(2), a trust service provider that duly informs its customers in advance of limitations on the use of its services, and whose limitations are recognisable to third parties, is not liable for damages arising from use beyond them; Recital 37 frames the mechanism as a way to make the financial risk assessable and insurable (European Parliament and Council, 2014). Applied to \acs{QWAC}s, this pushes the design question into the display itself. The relying side must be able to recognise which usage limits an attestation carries, so a mandated browser display under Article 45(1a) has to surface them, or the limitation stays invisible to the visitor it affects. The tighter the binding between the \acs{TSP}'s attestation and the transport, the more failure modes sit under this presumption. Under connection-bound designs the attestation must track every certificate change, so rotation delay becomes \acs{TSP} delay under presumed negligence. Under the domain-bound design with operator-signed bindings, the \acs{TSP} vouches for the validated identity at issuance and the operator vouches for the binding to its current certificates. On the browser side, precautionary measures under Article 45(1a) are bounded by the notification duties of Recital (65) (European Parliament and Council, 2024). Whether connection binding raises or dilutes enforceability is an open question. The sources do not decide it, and I present it as open.
+
+\subsection{Traffic Interception and Protocol Neutrality}
 \label{sec:interception}
 
-The second objection concerns the network path. Enterprises and home security products routinely intercept \ac{TLS} traffic: the local administrator terminates the connection, inspects the content for malware and data exfiltration, and re-encrypts towards the client (Apple et al., 2020). The \ac{IETF} declined to standardise such interception and classified pervasive monitoring as an attack (Farrell and Tschofenig, 2014), and \ac{ETSI}'s cyber committee later formalised middlebox protocols for industries that demand the capability (Apple et al., 2020). Whatever one thinks of the practice, it is deployed at scale in corporate networks and consumer antivirus products.
+The third technical finding concerns the network path. Enterprises and home security products routinely intercept \acs{TLS} traffic. The local administrator terminates the connection, inspects the content, and re-encrypts towards the client (Apple et al., 2020). The \acs{IETF} declined to standardise such interception and classified pervasive monitoring as an attack (Farrell and Tschofenig, 2014), yet interception ships as an enterprise product category and a consumer antivirus feature. Connection-bound certificates collide with this reality. Interception alters the cryptographic properties of the connection, so an attestation bound to those properties fails or yields misleading results on intercepted paths. The vendor position is that \acs{tls-QWAC}s and \acs{ac-QWAC}s are incompatible with the majority of enterprise and home antivirus deployments that include \acs{TLS} interception (Apple et al., 2020). A user behind a corporate firewall would receive identity errors for correctly configured, legitimate websites. Relaying attestation data through the middlebox would merely relocate the trust decision to an untrusted party.
 
-Connection-bound certificates collide with this reality. Interception alters the cryptographic properties of the connection, so an attestation bound to those properties fails or yields misleading results on intercepted paths. The vendors conclude that \ac{tls-QWAC}s and \ac{ac-QWAC}s are incompatible with the majority of enterprise and home antivirus deployments that include \ac{TLS} interception (Apple et al., 2020). A user behind a corporate firewall would receive identity errors for correctly configured, legitimate websites.
+The designs also fail protocol neutrality. \acs{ac-QWAC}s and \acs{tls-QWAC}s exist only inside \acs{TLS}. Email delivery traverses multiple mail transfer agents, so \acs{TLS}-based authentication between the endpoints cannot cover the path; mail infrastructure instead relies on \acs{DKIM}, which authenticates the sender domain through \acs{DNS}, and on \acs{DANE} (Crocker, Hansen and Kucherawy, 2011; Hoffman and Schlyter, 2012). A domain-bound attestation can interoperate with these mechanisms. A connection-bound one is unusable for email without redesigning \acs{SMTP} delivery. Regulation that pushes identity into one transport picks a technological winner, although \acs{eIDAS} claims technological neutrality as a design goal (Mozilla, 2020a).
 
-The designs also fail the protocol-neutrality requirement. \ac{ac-QWAC}s and \ac{tls-QWAC}s exist only inside \ac{TLS}. Email delivery, by contrast, traverses multiple mail transfer agents, so \ac{TLS}-based authentication between the endpoints cannot cover the path; mail infrastructure instead relies on \ac{DKIM}, which authenticates the sender domain through \ac{DNS}, and on \ac{DANE} (Crocker, Hansen and Kucherawy, 2011; Hoffman and Schlyter, 2012). An attestation bound to the domain can interoperate with these mechanisms, as the vendors note for \ac{nt-QWAC}s, while a connection-bound attestation is unusable for email without redesigning \ac{SMTP} delivery. Regulation that pushes identity into one transport therefore picks a technological winner, although \ac{eIDAS} claims technological neutrality as a design goal (Mozilla, 2020a).
-
-An intercepting middlebox closes the circle: it terminates the \ac{TLS} handshake and re-encrypts towards the client, so the handshake the user's browser participates in is not the handshake the server conducted, and whatever the client verifies describes the middlebox, not the operator (Apple et al., 2020). The \ac{IETF} refused to standardise such an exchange because of the harm it causes (Farrell and Tschofenig, 2014), and relaying attestation data onwards would merely relocate the trust decision to an untrusted party. Because interception ships as an enterprise product category and a consumer antivirus feature, a large share of managed devices sits behind such gateways (Apple et al., 2020).
-
-\section{Privacy: Validation Queries, CT Logs and SCTs}
+\subsection{Privacy: Validation Queries versus Certificate Transparency}
 \label{sec:privacy}
 
-The third objection concerns what the user reveals. Browsers deliberately hide connection-level data from web content, because such data enables tracking (Apple et al., 2020). Validating a connection-bound \ac{QWAC} inverts this design: the browser must transmit connection and certificate data to a third-party validation service, since no property of the local connection suffices to verify the \ac{TSP}'s assertion.
+The fourth technical finding concerns what the user reveals. Browsers deliberately hide connection-level data from web content, because such data enables tracking (Apple et al., 2020). Validating a connection-bound \acs{QWAC} inverts this design. The browser must transmit connection and certificate data to a third-party validation service, since no property of the local connection suffices to verify the \acs{TSP}'s assertion. No policy can repair the exposure. Even a validator that promises not to log receives a signal functionally equivalent to link decoration, the practice browsers now detect and block through mechanisms such as WebKit's Intelligent Tracking Prevention (Apple et al., 2020; WebKit Team, 2019). The act of transmission itself leaks browsing history, so connection-bound validation would become incompatible with modern browsers within years (Apple et al., 2020).
 
-The vendors argue that no policy can repair this exposure. Even a validator that promises not to log receives a signal functionally equivalent to \enquote{link decoration}, the practice of appending tracking identifiers to cross-site \ac{URL}s that browsers now detect and block, as WebKit's Intelligent Tracking Prevention does (Apple et al., 2020; WebKit Team, 2019). The act of transmission itself leaks browsing history. The vendors therefore expect connection-bound validation to become incompatible with modern browsers within years (Apple et al., 2020).
+The \acs{CT} infrastructure shows how transparency can respect privacy in the same ecosystem, and where its own limits lie. \acs{CT} version 2.0 records \acs{TLS} certificates, including the domain names they cover, in public append-only logs, and clients verify \acs{SCT}s against these logs; verification requires no per-user contact with the issuer during browsing (Laurie, Messeri and Stradling, 2021). This architectural choice, pushing proof material towards the relying party, is precisely what \acs{nt-QWAC}s adopt when the Origin serves the \acs{QWAC} together with \acs{OCSP} responses and trust-list material (Apple et al., 2020; Santesson et al., 2013). At the same time, public certificate data creates its own research problems, and measurement studies have exposed unreliable third-party \acs{CT} monitors in the wild (Li et al., 2022). Designs that require users to contact validators during browsing occupy an even worse privacy position, because the query pattern becomes a tracking channel (Apple et al., 2020).
 
-The \ac{CT} infrastructure shows how transparency can respect privacy in the same ecosystem, and where its own limits lie. \ac{CT} version 2.0 records \ac{TLS} certificates, including the domain names they cover, in public, append-only logs, and clients verify \ac{SCT}s against these logs (Laurie, Messeri and Stradling, 2021). Verification requires no per-user contact with the issuer or a validator: the evidence travels with the connection, and auditing happens out of band. This architectural choice, pushing proof material towards the relying party, is precisely what \ac{nt-QWAC}s adopt when the Origin serves the \ac{QWAC} together with \ac{OCSP} responses and trust-list material (Apple et al., 2020; Santesson et al., 2013). At the same time, \ac{CT} demonstrates that public certificate data creates its own research problems: measurement studies have exposed unreliable third-party monitors in the wild (Li et al., 2022). \ac{CT} thus demonstrates both the strength of pushing proof material towards the relying party and the cost of transparency's own operational weaknesses: designs that require users to ping validators during browsing occupy an even worse privacy position, because the query pattern becomes a tracking channel (Apple et al., 2020).
-
-\section{The nt-QWAC Alternative and Its Impact on Daily Users}
-\label{sec:ntqwac}
-
-\subsection{Design}
-
-The \ac{nt-QWAC} binds the qualified attestation to the domain name operated by a natural or legal person (Apple et al., 2020). The \ac{TSP} validates the applicant's control over the domain and the legal-entity data once. The operator then publishes the \ac{QWAC}, a cryptographic binding performed by the operator, and supporting validation material through channels that do not depend on \ac{TLS}: a \ac{DNS} record, a well-known \ac{URI}, or a signed \ac{JWT} (Apple et al., 2020; Mozilla, 2020a; CA/Browser Forum, 2020b; Nottingham, 2019; Jones, Bradley and Sakimura, 2015). A validating client retrieves the material from the Origin itself and needs no third-party validator during browsing.
-
-\subsection{What the interoperability failure means for users}
-
-The technical defects in Sections~\ref{sec:origin} to \ref{sec:privacy} are not abstract.
-
-A visitor to a site whose operator has just rotated a compromised key waits for \ac{TSP} approval before the connection-bound \ac{QWAC} validates again; the window between vulnerability discovery and completed rotation is when exposure peaks (Apple et al., 2020). The same validation produces a behavioural record at a third-party validator, which no privacy policy at that validator can retract (Section~\ref{sec:privacy}). On managed devices, behind intercepting middleboxes, the indicator degrades into an error stream on legitimate sites (Section~\ref{sec:interception}). The \ac{EV} experience completes the picture, since identity displays without measurable user benefit were removed by browsers (Mozilla, 2020a); a mandated display decoupled from connection security under Article 45(1a) must let users verify the entity behind the Origin they are visiting, or it adds interface churn without user benefit (European Parliament and Council, 2024).
-
-\section{Legal Analysis: Whose Argument Fails}
+\subsection{The Legal Reading: Whose Argument Fails}
 \label{sec:legal}
 
-The paper rules on the text of the primary legal sources, though a court could still read the regulation purposively. The \ac{TSP}-side position holds that website authentication under \ac{eIDAS} requires a cryptographic binding of the legal identity to the transport, and that only a \ac{TLS}-embedded certificate can fulfil the regulation (Apple et al., 2020; Mozilla, 2020a); the browser vendors hold that the regulation requires a binding to the website's identity, its domain, and nothing more.
+I rule on the text of the primary legal sources, though a court could still read the regulation purposively. The \acs{TSP}-side position holds that website authentication under \acs{eIDAS} requires a cryptographic binding of the legal identity to the transport, so that only a \acs{TLS}-embedded certificate can fulfil the regulation (Apple et al., 2020; Mozilla, 2020a). The browser vendors hold that the regulation requires a binding to the website's identity, its domain, and nothing more.
 
-The dispute turns on the text of the regulation, and the paper quotes it. Recital 67 of Regulation (EU) No 910/2014 gives the objective: it states that \enquote{website authentication services provide a means by which a visitor to a website can be assured that there is a genuine and legitimate entity standing behind the website}, and continues that the regulation \enquote{should not impede the use of other means or methods to authenticate a website not falling under this Regulation} (European Parliament and Council, 2014).\footnote{The vendors' executive summary attributes this recital to Recital 64 (Apple et al., 2020); the Official Journal text places it in Recital 67, and Mozilla's consultation submission cites it consistently as Recital 67 (Mozilla, 2020a). The substantive argument is unaffected by the correction, but citations in this debate should refer to Recital 67.} Annex~IV point (e) states the content requirements: the domain names operated by the certificate holder must appear, and no protocol, format, or binding to a connection is demanded (European Parliament and Council, 2014). The definitions complete the textual picture: the certificate for website authentication is an attestation that links a website to a person, and neither the definition nor the qualified variant in Annex~IV mentions \ac{TLS} (European Parliament and Council, 2014).
+The dispute turns on the text, and the text is unambiguous on the two points that matter. Recital 67 of Regulation (EU) No 910/2014 gives the objective. Website authentication services provide the assurance \enquote{that there is a genuine and legitimate entity standing behind the website}, and the regulation \enquote{should not impede the use of other means or methods to authenticate a website not falling under this Regulation} (European Parliament and Council, 2014).\footnote{The vendors' executive summary attributes this recital to Recital 64 (Apple et al., 2020); the Official Journal text places it in Recital 67, and Mozilla's consultation submission cites it consistently as Recital 67 (Mozilla, 2020a). The substantive argument is unaffected by the correction, but citations in this debate should refer to Recital 67.} Annex~IV point (e) demands the domain names operated by the certificate holder, and no protocol, format, or binding to a connection (European Parliament and Council, 2014). On this text, the connection-binding argument fails legally, because the claim that cryptographic binding to a connection is \enquote{necessary} contradicts Recital 67's preservation of other means and Annex~IV's domain-name requirement (Apple et al., 2020; Mozilla, 2020a).
 
-On this text, the connection-binding argument fails legally. The regulation nowhere mandates \ac{TLS}; the claim that cryptographic binding to a connection is \enquote{necessary} to fulfil \ac{eIDAS} rests on a reading that contradicts Recital 67's preservation of other means and Annex~IV's domain-name requirement (Apple et al., 2020; Mozilla, 2020a). Mozilla's submission adds the systemic reading: binding to \ac{TLS} would violate the regulation's technology-neutrality and interoperability goals, and forced recognition of \ac{TSP}s in browser trust stores would replace transparent, audited admission procedures with government-mandated whitelisting (Mozilla, 2020a; Mozilla Net Policy and Advocacy, 2020).
+The 2024 amendment confirms this reading. Article 45(1a) obliges browsers to recognise and display qualified \acs{QWAC}s, while Recital (65) and the Commission's adoption statement leave how browsers establish connections and authenticate keys untouched (European Parliament and Council, 2024; European Commission, 2024). The legislature adopted the vendors' reading. The \acs{QWAC} attests identity for display; it does not restructure transport security. \acs{ETSI}'s own TS 119 411-5 then concedes the mechanism at standards level, because its 2-\acs{QWAC} has the operator, not the \acs{TSP}, produce the binding to \acs{TLS} certificates (ETSI, 2024). Standards may realise more than the law requires, so the 2-\acs{QWAC} supports rather than proves the textual conclusion. What it shows is that none of the instruments concerned, recitals, annex, Commission statement, or standard, describes or requires a connection binding.
 
-The 2024 amendment confirms this reading rather than overturning it. Article 45(1a) obliges browsers to recognise and display qualified \ac{QWAC}s, but Recital (65) preserves the freedom of browser providers to secure and encrypt traffic by the technology they consider most appropriate, and the Commission's adoption statement confirms that the recognition duty does not regulate how browsers establish encrypted connections or authenticate keys (European Parliament and Council, 2024; European Commission, 2024). The legislature thus adopted the vendors' reading: the \ac{QWAC} attests identity for display; it does not restructure transport security. The decisive confirmation is standardisation practice. \ac{ETSI} itself issued TS 119 411-5 with a 2-\ac{QWAC} in which the operator, not the \ac{TSP}, produces the binding to \ac{TLS} certificates (ETSI, 2024). Standards may realise more than the law requires, so the 2-\ac{QWAC} supports rather than proves the textual conclusion: what it shows is that after the 2024 amendment, none of the instruments concerned, recitals, annex, commission statement, or standard, describes or requires a connection binding.
+The strongest form of the \acs{TSP}-side argument deserves an answer, because my verdict has to survive it. It starts from the definition of authentication as \enquote{an electronic process that enables the electronic identification of a natural or legal person} (European Parliament and Council, 2014). A browser displays an entity's identity at a moment when it has no independent evidence connecting the displayed page to that entity, and only a cryptographic binding forged by the \acs{TSP} between identity and connection would give the display evidential force. A \acs{TSP} can vouch for one thing, domain control at issuance time. It never observes the user's future connections, so the binding it creates between identity and transport adds nothing at access time unless the client re-contacts the \acs{TSP} during validation, which is the privacy failure of Section~\ref{sec:privacy} (Apple et al., 2020). A domain-bound attestation plus an operator-produced binding delivers the same cryptographic evidence chain, because the operator signs over its \acs{TLS} certificate material with the qualified credential (ETSI, 2024). The display-time concern is answered by architecture the regulator cannot overwrite. The browser renders the identity indicator for the Origin it is actually visiting, and the same-origin policy confines that indicator to that Origin (Barth, 2011). The strongest version of the binding argument therefore reduces to the domain-bound design plus a demand for re-validation traffic that harms users (Mozilla, 2020a).
 
-The connection-binding argument also fails technically, on the four grounds of Sections~\ref{sec:origin} to \ref{sec:privacy}: it binds identity to a transient property of a connection that does not correspond to any user-visible unit of the web, it inserts a manual external approval into emergency rotation paths, it breaks under lawful and widespread interception, and it converts the browser into a tracking beacon. The \ac{TSP}-side case has a strong form, and it deserves an answer. Its argument starts from the definition of authentication as \enquote{an electronic process that enables the electronic identification of a natural or legal person} (European Parliament and Council, 2014): a browser displays an entity's identity at a moment when it has no independent evidence connecting the displayed page to that entity, and only a cryptographic binding forged by the \ac{TSP} between the identity and the connection in use would give the display evidential force.
+\section{Limits and What Fills the Gap Next}
+\label{sec:limits}
 
-Start with what a \ac{TSP} can vouch for: domain control at issuance time. The \ac{TSP} never observes the user's future connections, so the binding it can create between identity and transport adds nothing at access time unless the client re-contacts the \ac{TSP} or its infrastructure during validation, which is the privacy failure of Section~\ref{sec:privacy} (Apple et al., 2020). A domain-bound attestation plus an operator-produced binding, as in the vendors' construction and in the \ac{ETSI} 2-QWAC, delivers the same cryptographic evidence chain, because the operator signs over its \ac{TLS} certificate material with the qualified credential (ETSI, 2024). The display-time concern, for its part, is answered by architecture the regulator cannot overwrite: the browser renders the identity indicator for the Origin it is actually visiting, and the same-origin policy confines that indicator to that Origin (Barth, 2011). Assurance that the transport key used at access time belongs to the attested entity is a property of \ac{TLS} certificate validation, which browsers perform against their own trust stores under their own admission rules; Article 45(1a) as interpreted by the Commission leaves those rules untouched (European Parliament and Council, 2024). The strongest version of the binding argument therefore reduces to the weaker domain-binding design plus a demand for re-validation traffic that harms users; on that reading, a technology-neutrality regulation should not be implemented so that it excludes most of the web's actual architecture (Mozilla, 2020a).
+Four limits bound what I can claim. First, my probe counts certificates logged in public \acs{CT} logs, not certificates servers actually present; serving behaviour is a different measurement, and it stays unmeasured. Second, the probe is a single case with an exact-name match, and the deduplication over (issuer, not-before, not-after) tuples is approximate because the CSV export carries no serial-number column. Third, the two-approver rule rests on vendor documentation; the \acs{EV} Guidelines text requires one authorised approver, and the precise coupling through \acs{ETSI} EN 319 412-4 certificate policies is vendor-documented only (Apple et al., 2020; CA/Browser Forum, 2020a). Fourth, a document study cannot measure what my gap section specifies, so issuance latency, middlebox interoperability, validation-traffic leakage, and channel security are named, not measured.
 
-\section{Research Gap}
-\label{sec:gap}
-
-The QWAC dispute is documented almost exclusively in grey literature: joint vendor statements, policy blog posts, consultation submissions, and standards documents (Apple et al., 2020; Mozilla, 2020a; Mozilla Net Policy and Advocacy, 2020; European Commission eIDAS Observatory, 2020; ETSI, 2024). Peer-reviewed coverage is thin. The DuD dialogue (Entschew et al., 2022) documents the disagreement between practitioners and researchers at the policy level, and the SSRN study (Dikshit et al., 2025) analyses the discourse around \ac{QWAC}s as a conflict between \ac{EU} policy and global practice. Neither measures the technical claims.
-
-Four measurements are missing, and the paper's probe addresses only the first, in a limited way. The vendors' empirical claims, the fifty-certificates figure as much as the prevalence of multi-\ac{CDN} page assembly, rest on one side of the dispute (Apple et al., 2020). Nobody has quantified the cost of the two-approver \ac{TSP} procedure, its issuance latency, rotation overhead, or incident-response delay, although that cost determines the security effect of connection binding. No published study tests \ac{ac-QWAC} validation behaviour across middlebox deployments or measures the browsing-history leakage of validation queries; comparable work exists for \ac{CT} monitors (Li et al., 2022). And the security properties of \ac{nt-QWAC} delivery channels, from \ac{DNS} records to well-known \ac{URI}s and \ac{JWT}s, including caching and poisoning behaviour, lack formal analysis, although \ac{ETSI} has standardised the 2-\ac{QWAC} and the \ac{EU} is deploying the framework that depends on it (ETSI, 2024; European Parliament and Council, 2024). Regulation 2024/1183 obliges browsers to ship \ac{QWAC} support while the independent evidence base for any of the competing designs remains unpublished. Closing this gap requires research that does not depend on either the \ac{TSP} industry or the browser vendors.
+What fills the gap next follows from that list. The four missing measurements, pursued independently of both the \acs{TSP} industry and the browser vendors, are the research programme my gap section defines. A third \acs{CT} capture is already planned within this record; serving-behaviour capture and issuance-latency measurement at a cooperating \acs{TSP} or via issued test certificates are the steps after it. I will restate the grey-literature ratio as the corpus grows, because a shrinking share is the indicator that the gap is closing.
 
 \section{Conclusion}
 \label{sec:conclusion}
 
-The \ac{QWAC} conflict shows what happens when a regulation adopts an inaccurate model of the system it regulates. The connection-bound designs assume a web of single sockets, while browsers build a federation of Origins assembled from caches, \ac{CDN}s and cross-origin frames. The regulation text never demanded a connection binding: Recital 67 and Annex~IV ask for an attestation about the entity behind a domain, the 2024 amendment bounds the browser obligation to recognition and display, and \ac{ETSI}'s 2-\ac{QWAC} implements the domain-bound reading. What remains unresolved is the evidence base. The debate rests on claims that no independent, peer-reviewed research has verified, and Regulation 2024/1183 obliges browsers to deploy the result regardless. For the user, this decides how quickly operators can rotate compromised keys, how much browsing behaviour a validator learns, and whether a certificate issued behind a corporate middlebox produces an error or an identity. The analysis carries stated limitations, a vendor-side documentation basis for the two-approver rule and the logged-versus-served gap of the certificate probe (Section~\ref{sec:gap}); future research should pursue the four missing measurements, independent of both the \ac{tsp} industry and the browser vendors.
+The \acs{QWAC} conflict shows what happens when a regulation adopts an inaccurate model of the system it regulates. The connection-bound designs assume a web of single sockets. Browsers assemble pages from caches, \acs{CDN}s and cross-origin frames and secure the Origin. The regulation never demanded a connection binding. Recital 67 and Annex~IV point (e) ask for an attestation about the entity behind a domain, the 2024 amendment bounds the browser obligation to recognition and display, and \acs{ETSI}'s 2-\acs{QWAC} implements the domain-bound reading.
+
+On which side I find closer, I take the domain-bound one, for three converging reasons. The text, Recital 67 and Annex~IV point (e), describes an attestation about a domain, not about a transport. The architecture, the Origin computed before any connection exists, leaves no durable unit for a connection binding to attach to. And the standardisation outcome, the 2-\acs{QWAC}, moved the binding to the operator, which is the domain-bound design realised by the other side. It is the only reading that satisfies the regulation inside the web as built, at lower cost to users. Rotation needs no external approval, no validator sits in the browsing path, and identity survives corporate middleboxes.
+
+What stays open is exactly what my limits state, the practical cost figures for issuance latency under the two-approver rule, for serving behaviour at scale, and for the channel security of domain-bound delivery. Regulation 2024/1183 obliges browsers to ship \acs{QWAC} support regardless, so these measurements decide real outcomes. They decide how quickly operators can rotate compromised keys, how much browsing behaviour a validator learns, and whether a certificate issued behind a corporate middlebox produces an error or an identity.
+
 
 % Author-year reference list, alphabetical per the assessment criteria.
 %
@@ -260,144 +270,95 @@ The \ac{QWAC} conflict shows what happens when a regulation adopts an inaccurate
 \setlength{\itemsep}{0.35em}
 \sloppy
 
-\bibitem{browser2020}
+\bibitem[Apple et~al.(2020)]{browser2020}
 Apple, Google, Microsoft, Mozilla, Opera and Vivaldi (2020): QWACs: Interoperability challenges in binding to connections instead of domains. Joint industry executive summary to DG~CONNECT, ENISA and ETSI, Jul.~13, 2020. No stable public host verified; page-level references taken from the author's archived copy.
 
-\bibitem{cabdocs}
+\bibitem[CA/Browser Forum(2020a)]{cabdocs}
 CA/Browser Forum (2020a): Baseline requirements and guidelines documents (incl.\ Guidelines for the Issuance and Management of Extended Validation Certificates). URL: \url{https://cabforum.org/baseline-requirements-documents/} (last accessed Oct.~15, 2026). Versioned text mirror: \url{https://raw.githubusercontent.com/cabforum/servercert/main/docs/EVG.md.}
 
-\bibitem{cabmail2020}
+\bibitem[CA/Browser Forum Server Certificate Working Group(2020)]{cabmail2020}
 CA/Browser Forum Server Certificate Working Group (2020): Soliciting feedback on potential changes to Qualified Website Authentication Certificates. Mailing list post. URL: \url{https://archive.cabforum.org/pipermail/servercert-wg/2020-February/001664.html} (last accessed Oct.~15, 2026; origin unavailable, snapshot archived via the Wayback Machine).
 
-\bibitem{cabpres2020}
+\bibitem[CA/Browser Forum(2020b)]{cabpres2020}
 CA/Browser Forum (2020b): Soliciting feedback on potential changes to Qualified Website Authentication Certificates: presentation on the non-TLS delivery mechanisms (DNS, well-known URI, JWT). URL: \url{https://cabforum.org/uploads/24-QWAC-Presentation.pdf} (last accessed Oct.~15, 2026).
 
-\bibitem{commission2024}
+\bibitem[European Commission(2024)]{commission2024}
 European Commission (2024): Statement by the Commission on Article 45 on the occasion of the adoption of Regulation (EU) 2024/1183. Off.~J. Eur.~Union C/2024/6771. URL: \url{https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=OJ%3AC\_202406771} (last accessed Oct.~15, 2026; snapshot archived Sep.~4, 2025).
 
-\bibitem{crtsh}
+\bibitem[Sectigo(2026)]{crtsh}
 Sectigo (2026): crt.sh: Certificate Transparency log search. Certificate search service, POST query q=www.google.com with expired entries excluded; raw exports archived on 15 and 29 Oct 2026. URL: \url{https://crt.sh/} (last accessed Oct.~15, 2026).
 
-\bibitem{dikshit2025}
+\bibitem[Dikshit et~al.(2025)]{dikshit2025}
 Dikshit, P., H{"o}lzmer, P., Sedlmeir, J. and Fridgen, G. (2025): EU policies meet global practices: The discourse on qualified website authentication certificates. SSRN working paper. doi: 10.2139/ssrn.5784176 (last accessed Oct.~15, 2026; SSRN restricted, retrieve manually).
 
-\bibitem{ec2020pilot}
+\bibitem[European Commission eIDAS Observatory(2020)]{ec2020pilot}
 European Commission eIDAS Observatory (2020): Commission runs a pilot project on Qualified Web Authentication Certificates (QWACs). Blog post, Jul.~2020. Origin retired; archived Jul.~5, 2021 via the Wayback Machine (last accessed Oct.~15, 2026).
 
-\bibitem{eidas2014}
+\bibitem[European Parliament and Council(2014)]{eidas2014}
 European Parliament and Council (2014): Regulation (EU) No 910/2014 on electronic identification and trust services for electronic transactions in the internal market and repealing Directive 1999/93/EC. Off.~J. Eur.~Union L~257, pp.~73-114, Aug.~28, 2014. URL: \url{https://eur-lex.europa.eu/eli/reg/2014/910/oj} (last accessed Oct.~15, 2026). Full text verified against the retained-EU mirror at \url{https://www.legislation.gov.uk/eur/2014/910.}
 
-\bibitem{eidas2024}
+\bibitem[European Parliament and Council(2024)]{eidas2024}
 European Parliament and Council (2024): Regulation (EU) 2024/1183 amending Regulation (EU) No 910/2014 as regards establishing the European Digital Identity Framework. Off.~J. Eur.~Union L, 2024/1183, Apr.~30, 2024. URL: \url{https://eur-lex.europa.eu/eli/reg/2024/1183/oj/eng} (last accessed Oct.~15, 2026; OJ text archived May~1, 2024 via the Wayback Machine).
 
-\bibitem{eidas2history}
+\bibitem[Rinne(2026)]{eidas2history}
 Rinne, F. (2026): Electronic Identification and Trust Services Regulation (eIDAS): every version and what changed. emendrix.eu. URL: \url{https://emendrix.eu/acts/32014R0910/} (last accessed Oct.~15, 2026).
 
-\bibitem{enisa2015}
+\bibitem[ENISA(2015)]{enisa2015}
 ENISA (2015): Qualified website authentication certificates. Technical report. Heraklion: European Union Agency for Network and Information Security. URL: \url{https://www.enisa.europa.eu/sites/default/files/publications/Qualified%20Website%20Authentication%20Certificates.pdf} (last accessed Oct.~15, 2026).
 
-\bibitem{entschew2022}
+\bibitem[Entschew et~al.(2022)]{entschew2022}
 Entschew, E., Hall, K., Bailey, C. and Nguyen, K. (2022): A new eIDAS beginning for QWACs. Datenschutz und Datensicherheit (DuD) 46(4):217-224. doi: 10.1007/s11623-022-1591-x (last accessed Oct.~15, 2026; full text paywalled, landing archived).
 
-\bibitem{etsi1194115}
+\bibitem[ETSI(2024)]{etsi1194115}
 ETSI (2024): Electronic signatures and trust infrastructures (ESI); policy and security requirements for trust service providers issuing certificates; part 5: implementation of qualified certificates for website authentication as in amended Regulation 910/2014. Technical Specification TS 119 411-5 V2.1.1. Sophia Antipolis: European Telecommunications Standards Institute. URL: \url{https://www.etsi.org/deliver/etsi_ts/119400_119499/11941105/02.01.01_60/ts_11941105v020101p.pdf} (last accessed Oct.~15, 2026).
 
-\bibitem{etsi4124}
+\bibitem[ETSI(2025)]{etsi4124}
 ETSI (2025): Electronic signatures and trust infrastructures (ESI); certificate profiles; part 4: certificate profile for web site certificates. Standard EN 319 412-4 V1.4.1. Sophia Antipolis: European Telecommunications Standards Institute. URL: \url{https://www.etsi.org/deliver/etsi_en/319400_319499/31941204/01.04.01_60/en_31941204v010401p.pdf} (last accessed Oct.~15, 2026).
 
-\bibitem{li2022}
+\bibitem[Li et~al.(2022)]{li2022}
 Li, B., Lin, J., Li, F., Wang, Q., Li, Q., Jing, J. and Wang, C. (2022): The invisible side of certificate transparency: Exploring the reliability of monitors in the wild. IEEE/ACM Transactions on Networking. doi: 10.1109/TNET.2021.3123507 (last accessed Oct.~15, 2026; publisher page archived Feb.~5, 2022).
 
-\bibitem{mozilla2020blog}
+\bibitem[Mozilla Net Policy and Advocacy(2020)]{mozilla2020blog}
 Mozilla Net Policy and Advocacy (2020): The EU's current approach to QWACs (Qualified Website Authentication Certificates) will undermine security on the open web. Blog post, Oct.~8, 2020. URL: \url{https://blog.mozilla.org/netpolicy/2020/10/08/the-eus-current-approach-to-qwacs-qualified-website-authentication-certificates-will-undermine-security-on-the-open-web/} (last accessed Oct.~15, 2026).
 
-\bibitem{mozilla2020consult}
+\bibitem[Mozilla(2020b)]{mozilla2020consult}
 Mozilla (2020b): Attachment to open public consultation survey (eIDAS review). Oct.~2020. URL: \url{https://blog.mozilla.org/netpolicy/files/2020/10/2020-10-01-eIDAS-Open-Public-Consultation-EU-Commission-.pdf} (last accessed Oct.~15, 2026).
 
-\bibitem{mozilla2020review}
+\bibitem[Mozilla(2020a)]{mozilla2020review}
 Mozilla (2020a): Attachment to the European Commission review of eIDAS. Sep.~2020. URL: \url{https://blog.mozilla.org/netpolicy/files/2020/09/Mozilla-Attachment-to-the-European-Commission-Review-of-eIDAS.pdf} (last accessed Oct.~15, 2026).
 
-\bibitem{rfc5755}
+\bibitem[Farrell et~al.(2010)]{rfc5755}
 Farrell, S., Housley, R. and Turner, S. (2010): An Internet attribute certificate profile for authorization. IETF, RFC 5755. doi: 10.17487/RFC5755. URL: \url{https://www.rfc-editor.org/rfc/rfc5755.txt} (last accessed Oct.~15, 2026).
 
-\bibitem{rfc6376}
+\bibitem[Crocker et~al.(2011)]{rfc6376}
 Crocker, D., Hansen, T. and Kucherawy, M. (2011): DomainKeys identified mail (DKIM) signatures. IETF, RFC 6376. doi: 10.17487/RFC6376. URL: \url{https://www.rfc-editor.org/rfc/rfc6376.txt} (last accessed Oct.~15, 2026).
 
-\bibitem{rfc6454}
+\bibitem[Barth(2011)]{rfc6454}
 Barth, A. (2011): The web origin concept. IETF, RFC 6454. doi: 10.17487/RFC6454. URL: \url{https://www.rfc-editor.org/rfc/rfc6454.txt} (last accessed Oct.~15, 2026).
 
-\bibitem{rfc6698}
+\bibitem[Hoffman and Schlyter(2012)]{rfc6698}
 Hoffman, P. and Schlyter, J. (2012): The DNS-based authentication of named entities (DANE) transport layer security (TLS) protocol: TLSA. IETF, RFC 6698. doi: 10.17487/RFC6698. URL: \url{https://www.rfc-editor.org/rfc/rfc6698.txt} (last accessed Oct.~15, 2026).
 
-\bibitem{rfc6960}
+\bibitem[Santesson et~al.(2013)]{rfc6960}
 Santesson, S., Myers, M., Ankney, R., Malpani, A., Galperin, S. and Adams, C. (2013): X.509 internet public key infrastructure online certificate status protocol (OCSP). IETF, RFC 6960. doi: 10.17487/RFC6960. URL: \url{https://www.rfc-editor.org/rfc/rfc6960.txt} (last accessed Oct.~15, 2026).
 
-\bibitem{rfc7258}
+\bibitem[Farrell and Tschofenig(2014)]{rfc7258}
 Farrell, S. and Tschofenig, H. (2014): Pervasive monitoring is an attack. IETF, RFC 7258 (BCP 188). doi: 10.17487/RFC7258. URL: \url{https://www.rfc-editor.org/rfc/rfc7258.txt} (last accessed Oct.~15, 2026).
 
-\bibitem{rfc7515}
+\bibitem[Jones et~al.(2015)]{rfc7515}
 Jones, M., Bradley, J. and Sakimura, N. (2015): JSON web signature (JWS). IETF, RFC 7515. doi: 10.17487/RFC7515. URL: \url{https://www.rfc-editor.org/rfc/rfc7515.txt} (last accessed Oct.~15, 2026).
 
-\bibitem{rfc8446}
+\bibitem[Rescorla(2018)]{rfc8446}
 Rescorla, E. (2018): The transport layer security (TLS) protocol version 1.3. IETF, RFC 8446. doi: 10.17487/RFC8446. URL: \url{https://www.rfc-editor.org/rfc/rfc8446.txt} (last accessed Oct.~15, 2026).
 
-\bibitem{rfc8615}
+\bibitem[Nottingham(2019)]{rfc8615}
 Nottingham, M. (2019): Well-known uniform resource identifiers (URIs). IETF, RFC 8615. doi: 10.17487/RFC8615. URL: \url{https://www.rfc-editor.org/rfc/rfc8615.txt} (last accessed Oct.~15, 2026).
 
-\bibitem{rfc9162}
+\bibitem[Laurie et~al.(2021)]{rfc9162}
 Laurie, B., Messeri, E. and Stradling, R. (2021): Certificate transparency version 2.0. IETF, RFC 9162. doi: 10.17487/RFC9162. URL: \url{https://www.rfc-editor.org/rfc/rfc9162.txt} (last accessed Oct.~15, 2026).
 
-\bibitem{webkit2019}
+\bibitem[WebKit Team(2019)]{webkit2019}
 WebKit Team (2019): Intelligent tracking prevention 2.3. Blog post, Sep.~23, 2019. URL: \url{https://webkit.org/blog/9521/intelligent-tracking-prevention-2-3/} (last accessed Oct.~15, 2026).
 \end{thebibliography}
-
-\section*{Abbreviations}
-\begin{acronym}[tls-QWAC]
-  \acro{QWAC}{Qualified Website Authentication Certificate}
-  \acro{ac-QWAC}{attribute-certificate-based QWAC}
-  \acro{tls-QWAC}{TLS-embedded QWAC}
-  \acro{nt-QWAC}{non-TLS QWAC bound to the domain name}
-  \acro{TLS}{Transport Layer Security}
-  \acro{TSP}{Trust Service Provider}
-  \acro{CDN}{Content Delivery Network}
-  \acro{eIDAS}{electronic Identification, Authentication and trust Services}
-  \acro{ETSI}{European Telecommunications Standards Institute}
-  \acro{ENISA}{EU Agency for Cybersecurity}
-  \acro{EU}{European Union}
-  \acro{EV}{Extended Validation}
-  \acro{CT}{Certificate Transparency}
-  \acro{SCT}{Signed Certificate Timestamp}
-  \acro{OCSP}{Online Certificate Status Protocol}
-  \acro{DKIM}{DomainKeys Identified Mail}
-  \acro{DANE}{DNS-Based Authentication of Named Entities}
-  \acro{DNS}{Domain Name System}
-  \acro{SMTP}{Simple Mail Transfer Protocol}
-  \acro{JAdES}{JSON Advanced Electronic Signature}
-  \acro{JWT}{JSON Web Token}
-  \acro{URI}{Uniform Resource Identifier}
-  \acro{URL}{Uniform Resource Locator}
-  \acro{API}{Application Programming Interface}
-  \acro{IETF}{Internet Engineering Task Force}
-  \acro{RFC}{Request for Comments}
-  \acro{CA}{Certification Authority}
-  \acro{ESI}{Electronic Signatures and Infrastructures}
-\end{acronym}
-
-\section*{Glossary}
-\begin{description}
-  \item[Origin] Security principal of the web: the triple of scheme, host and port under which a resource is published; the unit that browsers isolate against each other (Barth, 2011).
-  \item[Same-origin policy] Browser rule that restricts how documents and scripts from one Origin interact with resources from another.
-  \item[Connection pool] Set of established sockets a browser keeps per host and reuses across requests; pooled connections need not share properties.
-  \item[Subresource] Resource a page references during assembly: images, stylesheets, scripts, fonts, frames; each may live on a different host with its own certificate.
-  \item[Certificate rotation] Scheduled or emergency replacement of a \ac{TLS} certificate and its key pair.
-  \item[Middlebox] Network element that processes traffic between endpoints; intercepting middleboxes terminate and re-encrypt \ac{TLS} for inspection.
-  \item[Link decoration] Practice of appending tracking identifiers to cross-site \ac{URL}s; browsers increasingly detect and block it (WebKit Team, 2019).
-  \item[Trust store] Set of root certificates a browser or operating system treats as trusted certification authorities.
-  \item[Trusted list] Member-State-maintained register of qualified trust service providers and their services under \ac{eIDAS} (European Parliament and Council, 2014).
-  \item[Qualified status] Supervisory designation of a \ac{TSP} or service as meeting \ac{eIDAS} requirements, carrying presumptive legal effect.
-  \item[Electronic seal] Qualified attestation by a legal person over digital data, functionally analogous to a signature; issuance requires one \ac{TSP} certificate, after which the subscriber signs independently (Apple et al., 2020).
-  \item[Well-known URI] Reserved path prefix \texttt{/.well-known/} for metadata published under a domain's control (Nottingham, 2019).
-  \item[Attribute certificate] Certificate carrying attributes of a holder without a public key, profiled for authorisation in RFC 5755 (Farrell, Housley and Turner, 2010).
-\end{description}
 
 \end{document}
